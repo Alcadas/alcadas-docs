@@ -116,3 +116,8 @@ nav:
   - "FinOps — Custo Zero":
       - "Visão Geral e Evidências": finops/index.md
       - "Leituras e Escritas do Firestore": finops/cotas-firestore.md
+  - Sprints:
+      - "Visão Geral das Sprints": sprints/index.md
+      - "Sprint 1 — Fundação": sprints/relatorio-sprint-1.md
+      - "Sprint 2 — Núcleo Funcional": sprints/relatorio-sprint-2.md
+      - "Sprint 3 — Nuvem e Integração": sprints/relatorio-sprint-3.md
