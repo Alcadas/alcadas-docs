@@ -200,6 +200,24 @@ components:
           type: string
           nullable: true
           example: Suspeita de duplicidade detectada em intervalo inferior a 7 dias.
+        fluxoId:
+          type: string
+          nullable: true
+          description: Fluxo aplicado. Escolhido pela API a partir da categoria; o valor enviado pelo cliente é ignorado (alcadas-core#119).
+          example: ALC-104
+        fluxoNome:
+          type: string
+          nullable: true
+          example: Aquisição de Equipamentos de TI & Hardware
+        origemFluxo:
+          type: string
+          nullable: true
+          enum: [CATEGORIA, PADRAO]
+          description: |
+            Como o fluxo foi escolhido (alcadas-core#119). `CATEGORIA`: fluxo ativo da categoria
+            (com desempate pelo centro de custo). `PADRAO`: a categoria não tem fluxo ativo e a
+            solicitação segue a esteira padrão por faixas (N1/N2/N3), sem ser bloqueada.
+          example: CATEGORIA
         fornecedor:
           type: string
           nullable: true
