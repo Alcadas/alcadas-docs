@@ -33,7 +33,7 @@ Símbolos usados nas tabelas:
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Abrir a tela de Solicitações ou Aprovações** | `GET /solicitacoes?limit=50`, `GET /centros-custo`, `GET /alcadas/tetos` | `S + C + T` | 0 | 56 leituras | _a medir_ | Médio |
 | **Atualização automática** (a cada 8 s com a aba visível) | `GET /solicitacoes?limit=50`, `GET /centros-custo` | `S + C` por ciclo | 0 | 53 por ciclo · **~23.850 por hora** | _a medir_ | **Crítico** |
-| **Criar solicitação** (Jornada 2) | `POST /solicitacoes` | `W` (sempre: a categoria decide o fluxo, `alcadas-core#119`) | 2 (solicitação + elo gênese, em lote) | `W` leituras (3 no seed) · 2 escritas | _a medir_ | Baixo |
+| **Criar solicitação** (Jornada 2) | `POST /solicitacoes` | `W` (sempre: a categoria decide o fluxo, `alcadas-core#119`) | 2 (solicitação + elo gênese, em lote) | `W` leituras (0 no seed) · 2 escritas | _a medir_ | Baixo |
 | **Aprovar, rejeitar ou pedir ajuste** (Jornada 3) | `POST /solicitacoes/{id}/aprovar` etc. | `1 + T + 1 + E` | 2 (status em transação + novo elo) | 6 leituras · 2 escritas | _a medir_ | Baixo |
 | **Ver a trilha** (Jornada 5) | `GET /solicitacoes/{id}/trilha` | `1 + E` | 0 | 2 a 5 leituras | _a medir_ | Baixo |
 | **Verificar a cadeia SHA-256** (Jornada 5) | `POST /solicitacoes/{id}/trilha/verificar` | `1 + E` | 0 | 2 a 5 leituras | _a medir_ | Baixo |
@@ -72,7 +72,7 @@ As **escritas** não preocupam: cada decisão grava 2 documentos, então 20 mil 
 | 1 | **Atualização automática mais barata:** intervalo de 8 s para 30 s, parar de recarregar os centros de custo a cada ciclo e pedir só o que mudou (`where('updatedAt', '>', ultimaLeitura).limit(50)`); um ciclo sem novidade passa a custar 1 leitura | `apps/web` `RequestsService.startPolling` + filtro `desde` em `GET /solicitacoes` | ~23.850 → ~120 leituras por hora por aba | **Antes do Demo Day** |
 | 2 | **Paginação por cursor** no lugar de `offset`: `startAfter(ultimoCreatedAt)` | `FirestoreSolicitacoesRepository.listarPorTenant` | Página `n` custa 50 em vez de `50 × n` | Alta |
 | 3 | **Último elo sem ler a trilha toda:** `orderBy('sequencia','desc').limit(1)` em `recordEvent`; a leitura completa fica só em ver/verificar a trilha | `AuditoriaService.getAuditTrail` / `recordEvent` | `E` → 1 leitura por decisão | Média |
-| 4 | **Fluxo ativo por consulta:** `where('status','==','ACTIVE').limit(1)` no lugar de `listTenantCollection('workflows')` | `SolicitacoesService.avaliarFluxoCompativel` | `W` → 1 leitura por criação | Média |
+| 4 | **Fluxo ativo por consulta:** `where('status','==','ACTIVE').where('category','==',categoria)` no lugar de `listTenantCollection('workflows')` (a categoria decide o fluxo desde `alcadas-core#119`) | `SolicitacoesService.avaliarFluxoCompativel` | `W` → 1 leitura por criação | Média |
 | 5 | **Faixas de alçada em cache** por 60 s, como já é feito no `/readyz` | `DecisoesService.assertApproverWithinCeiling` e `AlcadasService.getApprovalTiers` | `T` → ~0 por decisão | Baixa |
 | 6 | **`GET /saas/tenants` paginado** quando houver mais empresas | `SaasController.listSaasTenants` | Proporcional ao número de empresas | Baixa |
 
