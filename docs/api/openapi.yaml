@@ -1,12 +1,13 @@
 openapi: 3.0.3
 info:
-  title: API Alçadas - Checkpoint 3
+  title: API Alçadas - Checkpoint 4
   description: >-
-    Contrato da API REST do sistema Alçadas no Checkpoint 3 (nuvem e integração).
+    Contrato da API REST do sistema Alçadas no Checkpoint 4 (qualidade e estabilização).
     Cobre as jornadas 1 a 3 e 5 do MVP: configuração de centros de custo e tetos de alçada,
     submissão de solicitações, decisão do aprovador (aprovar, rejeitar, pedir ajuste) e
-    trilha de auditoria com verificação da cadeia SHA-256, além da administração das
-    empresas clientes (`saas/tenants`).
+    trilha de auditoria com verificação e exportação da cadeia SHA-256, reenvio e
+    cancelamento pelo autor (T05/T06), fluxos de aprovação da organização e administração
+    das empresas clientes (`saas/tenants`).
 
 
     Todas as rotas usam o prefixo `/api` e exigem `Authorization: Bearer <token do Firebase Auth>`,
@@ -23,7 +24,7 @@ info:
     `true` = já está na branch `develop`; `em-revisao` = implementada em PR aberto;
     `false` = prevista para um checkpoint futuro. Histórico de versões em
     `docs/api/index.md` e decisões em ADR-008, ADR-009 e ADR-011.
-  version: 0.3.0
+  version: 0.4.0
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
@@ -32,12 +33,12 @@ info:
     url: https://github.com/Alcadas/alcadas-docs
 
 servers:
-  - url: https://alcadas-api.onrender.com/api
+  - url: https://alcadas-core.onrender.com/api
     description: >-
-      Produção (web service gratuito do Render, serviço `alcadas-api` do `render.yaml`). Firestore e
-      Firebase Auth reais no plano Spark. Dorme após 15 min sem tráfego: a primeira chamada pode levar
-      cerca de 1 minuto (cold start). Origens aceitas pelo CORS: `https://alcadas-app.web.app` e os
-      canais de preview `https://alcadas-app--<canal>.web.app` (ADR-011).
+      Produção (web service gratuito do Render). Firestore e Firebase Auth reais no plano Spark.
+      Dorme após 15 min sem tráfego: a primeira chamada pode levar cerca de 1 minuto (cold start).
+      Origens aceitas pelo CORS: `https://alcadas-producao-f40ec.web.app` e os canais de preview
+      `https://alcadas-producao-f40ec--<canal>.web.app` (ADR-011, alcadas-core#153).
   - url: http://localhost:3000/api
     description: Desenvolvimento local (docker compose + emuladores Firebase).
 
@@ -50,6 +51,10 @@ tags:
     description: Jornadas 2 e 3 — submissão e decisão (RF02, RF03, RF11 / US-02 a US-05).
   - name: Trilha
     description: Jornada 5 — trilha de auditoria SHA-256 (RF07 a RF09 / US-07, US-08, US-13).
+  - name: Fluxos
+    description: Fluxos de aprovação e catálogo de regras da organização (RF01, RF02 / US-01, alcadas-core#69, #121).
+  - name: Organização
+    description: Consulta de departamentos e membros com isolamento por tenant (RNF07, alcadas-core#116).
   - name: Plataforma
     description: Administração das empresas clientes (tenants) e provisionamento dos colaboradores no Firebase Auth (RF01, RN01, RN02, RNF07).
 
@@ -289,6 +294,141 @@ components:
           minLength: 10
           example: Favor anexar os três orçamentos comparativos exigidos pela política.
           description: Instruções de ajuste enviadas ao solicitante (mínimo 10 caracteres).
+
+    AtualizacaoSolicitacaoDto:
+      type: object
+      description: Edição ou reenvio pelo autor (T05). Campos omitidos mantêm o valor atual.
+      properties:
+        centroCustoId:
+          type: string
+        categoria:
+          type: string
+        valor:
+          type: number
+          minimum: 0.01
+          example: 9000
+        justificativa:
+          type: string
+        fornecedor:
+          type: string
+          nullable: true
+        rascunho:
+          type: boolean
+          description: '`true` guarda sem reenviar (continua `EM_AJUSTE`).'
+
+    CancelamentoSolicitacaoDto:
+      type: object
+      description: Cancelamento pelo autor (T06). Exclusão lógica, registrada na trilha.
+      properties:
+        versao:
+          type: integer
+          example: 2
+          description: Versão atual da solicitação (OCC).
+        motivo:
+          type: string
+          example: A compra não é mais necessária.
+          description: Opcional. Sem motivo, grava "Cancelada pelo solicitante.".
+
+    FluxosOrganizacao:
+      type: object
+      description: >-
+        Fluxos (`workflows`) e catálogo de regras (`rulesCatalog`) da organização. Os itens usam o
+        formato do frontend; regras criadas a partir de modelo trazem `modeloId`, `centroCusto` e `faixas`.
+      properties:
+        workflows:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+            properties:
+              id:
+                type: string
+        rulesCatalog:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              modeloId:
+                type: string
+              centroCusto:
+                type: string
+              quorum:
+                type: string
+              slaHours:
+                type: integer
+              isActive:
+                type: boolean
+              faixas:
+                type: array
+                items:
+                  type: object
+                  required: [valorMinimo, papelAprovador]
+                  properties:
+                    id:
+                      type: string
+                    valorMinimo:
+                      type: number
+                    valorMaximo:
+                      type: number
+                      nullable: true
+                      description: '`null` = sem limite (só na última faixa).'
+                    papelAprovador:
+                      type: string
+                      example: GERENTE
+
+    MembroDepartamento:
+      type: object
+      properties:
+        id:
+          type: string
+        employeeCode:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+        jobTitle:
+          type: string
+        role:
+          type: string
+        unit:
+          type: string
+        departmentId:
+          type: string
+        departmentName:
+          type: string
+        status:
+          type: string
+        approvalLimit:
+          type: number
+
+    MembrosDepartamentoPaginado:
+      type: object
+      required: [departmentId, items, total, page, limit, totalPages]
+      properties:
+        departmentId:
+          type: string
+        departmentName:
+          type: string
+        tenantId:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MembroDepartamento'
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
 
     EloAuditoriaDto:
       type: object
@@ -1027,6 +1167,70 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+    put:
+      summary: Editar ou reenviar a própria solicitação (T05)
+      description: >-
+        O autor corrige a solicitação devolvida para ajuste e a reenvia (`EM_AJUSTE` → `PENDENTE`),
+        ou guarda um rascunho com `rascunho: true` (continua `EM_AJUSTE`). Só os campos enviados mudam.
+        O reenvio reavalia o limite do aprovador (`422 VALOR_ACIMA_DO_LIMITE`), o anti-fracionamento
+        de 30 dias e a duplicidade de 7 dias (RF05/RF06, alcadas-core#109), e tudo entra na trilha.
+        Solicitações `APROVADA` ou `REJEITADA` não podem ser editadas. Só o autor pode chamar
+        (alcadas-core#154, em revisão; antes da correção qualquer papel do tenant conseguia editar).
+      operationId: atualizarSolicitacao
+      tags: [Solicitações]
+      x-implementado: true
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtualizacaoSolicitacaoDto'
+      responses:
+        '200':
+          description: Solicitação atualizada (reenviada como `PENDENTE` ou mantida como rascunho `EM_AJUSTE`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolicitacaoResponseDto'
+        '400':
+          description: Solicitação finalizada, valor ≤ 0 ou com mais de duas casas decimais.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Não autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Quem chamou não é o autor da solicitação (alcadas-core#154).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Solicitação inexistente no tenant do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: >-
+            `VALOR_ACIMA_DO_LIMITE`, suspeita de fracionamento ou duplicidade. A tentativa é gravada
+            na trilha e a solicitação continua `EM_AJUSTE`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
   /solicitacoes/{id}/aprovar:
     post:
       summary: Aprovar solicitação financeira
@@ -1289,10 +1493,13 @@ paths:
   /solicitacoes/{id}/trilha/exportar:
     get:
       summary: Exportar relatório de auditoria
-      description: Exporta os elos completos e selos digitais em formato CSV ou JSON para validação externa independente (RF09 / US-13). Previsto para o Checkpoint 3.
+      description: >-
+        Exporta os elos completos e selos digitais em JSON (padrão) ou CSV (`Content-Disposition:
+        attachment; filename="trilha-<id>.csv"`) para validação externa independente (RF09 / US-13,
+        alcadas-core#138). Papéis: `AUDITOR`, `ADMIN`, `DIRETOR_CFO` e `SUPER_USER`.
       operationId: exportarTrilha
       tags: [Trilha]
-      x-implementado: false
+      x-implementado: true
       parameters:
         - name: id
           in: path
@@ -1316,8 +1523,281 @@ paths:
             text/csv:
               schema:
                 type: string
+        '400':
+          description: '`formato` diferente de `json` ou `csv`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '401':
           description: Não autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Papel sem acesso à exportação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Solicitação inexistente no tenant do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /solicitacoes/{id}/cancelar:
+    post:
+      summary: Cancelar a própria solicitação (T06)
+      description: >-
+        Desistência do autor enquanto a solicitação está `EM_AJUSTE`. É uma exclusão lógica: nada é
+        apagado, a solicitação passa a `REJEITADA` e o cancelamento entra na trilha SHA-256 como elo
+        `REJEICAO` com `payload.transicao = T06` e `payload.desistencia = true` (alcadas-core#120).
+        O papel libera a rota; o caso de uso confere se quem chama é o autor.
+      operationId: cancelarSolicitacao
+      tags: [Solicitações]
+      x-implementado: em-revisao
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelamentoSolicitacaoDto'
+      responses:
+        '200':
+          description: Solicitação cancelada (status `REJEITADA`, `versao` incrementada).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolicitacaoResponseDto'
+        '401':
+          description: Não autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Quem chamou não é o autor da solicitação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Solicitação inexistente no tenant do usuário.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: '`TRANSICAO_INVALIDA` (a solicitação não está `EM_AJUSTE`) ou `CONFLITO_VERSAO`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /organizacao/fluxos:
+    get:
+      summary: Listar fluxos e catálogo de regras da organização
+      description: >-
+        Devolve os fluxos de aprovação (`workflows`) e o catálogo de regras (`rulesCatalog`) do tenant
+        do token. Liberada a qualquer papel autenticado, porque as telas de solicitação e aprovação
+        mostram o fluxo aplicado. Lê as duas coleções inteiras (ver FinOps — cotas do Firestore).
+      operationId: listarFluxosOrganizacao
+      tags: [Fluxos]
+      x-implementado: true
+      responses:
+        '200':
+          description: Fluxos e regras do tenant.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FluxosOrganizacao'
+        '401':
+          description: Não autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      summary: Gravar fluxos e/ou regras da organização
+      description: >-
+        Grava os fluxos e as regras enviados. Quando `workflows` é enviado, a lista é tratada como
+        completa: fluxos do tenant que não estão nela são **excluídos**. Regras com `faixas` são
+        validadas (faixas contíguas, mínimo < máximo, só a última sem limite) antes de qualquer
+        gravação. Escrita restrita a `ADMIN`, `DIRETOR_CFO` e `SUPER_USER` (alcadas-core#152, em revisão;
+        antes da correção qualquer papel autenticado conseguia gravar).
+      operationId: gravarFluxosOrganizacao
+      tags: [Fluxos]
+      x-implementado: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FluxosOrganizacao'
+      responses:
+        '200':
+          description: Quantidade de fluxos e regras gravados.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [savedWorkflows, savedRules]
+                properties:
+                  savedWorkflows:
+                    type: integer
+                    example: 3
+                  savedRules:
+                    type: integer
+                    example: 1
+        '400':
+          description: Regra com faixas de valor inválidas (nada é gravado).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Não autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Papel sem permissão para alterar fluxos (alcadas-core#152).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /organizacao/fluxos/{id}:
+    delete:
+      summary: Excluir um fluxo da organização
+      operationId: excluirFluxoOrganizacao
+      tags: [Fluxos]
+      x-implementado: true
+      description: Restrita a `ADMIN`, `DIRETOR_CFO` e `SUPER_USER` (alcadas-core#152, em revisão).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Fluxo excluído.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, deletedId]
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  deletedId:
+                    type: string
+                    example: ALC-1042
+        '401':
+          description: Não autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Papel sem permissão para excluir fluxos (alcadas-core#152).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /organizacao/departamentos/{departmentId}/membros:
+    get:
+      summary: Listar membros de um departamento
+      description: >-
+        Lista os colaboradores do departamento com cargo, papel e unidade, com busca, filtros e
+        paginação. O tenant vem do token; só `SUPER_USER` pode consultar outra empresa por `tenantId`
+        (RNF07, alcadas-core#116).
+      operationId: listarMembrosDepartamento
+      tags: [Organização]
+      x-implementado: true
+      parameters:
+        - name: departmentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          description: Busca por nome, e-mail, matrícula ou cargo (`q` é um sinônimo).
+          schema:
+            type: string
+        - name: role
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: unit
+          in: query
+          required: false
+          description: Filtra pela unidade (filial) do colaborador.
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+        - name: tenantId
+          in: query
+          required: false
+          description: Só para `SUPER_USER`; outros papéis recebem `403` se informarem outra empresa.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Página de membros do departamento.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembrosDepartamentoPaginado'
+        '400':
+          description: '`departmentId` vazio.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Não autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Token sem tenant ou consulta a outra organização.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Organização ou departamento não encontrado.
           content:
             application/json:
               schema:

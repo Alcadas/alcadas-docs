@@ -1,0 +1,43 @@
+# CLAUDE.md — alcadas-docs
+
+Site MkDocs Material publicado no GitHub Pages. Ele guarda a documentação do Alçadas: requisitos, ADRs, contrato OpenAPI, testes, governança, FinOps e relatórios de sprint. O código fica no [`alcadas-core`](https://github.com/Alcadas/alcadas-core), que tem o próprio `CLAUDE.md`.
+
+## Comandos (iguais ao CI)
+
+```bash
+pip install -r requirements.txt
+mkdocs build --strict          # link quebrado ou página fora do nav reprova o PR
+mkdocs serve                   # http://127.0.0.1:8000
+npx --yes @apidevtools/swagger-cli@4.0.4 validate docs/api/openapi.yaml
+```
+
+O deploy (`deploy-docs.yml`) roda só a partir da `main`.
+
+## Regras
+
+- **Branches:** `docs/#<issue>-descricao` a partir da `main`, que é a única branch longa deste repositório. Os PRs vão para a `main`, que é protegida (1 aprovação e CI verde).
+- **Commits:** Conventional Commits em português. Preencha o `.github/PULL_REQUEST_TEMPLATE.md` com a DoD.
+- **Página nova:** entra no `nav` do `mkdocs.yml`.
+- **Rota da API mudou:**
+    - atualize o `docs/api/openapi.yaml`, a `info.version` e o "Histórico de versões" de `docs/api/index.md`;
+    - marque `x-implementado` como `true` (na `develop`), `em-revisao` (PR aberto) ou `false` (futuro).
+- **Decisão técnica nova ou contrária a uma anterior:** vira ADR em `docs/arquitetura/adrs/` e entra no catálogo `adrs/index.md`.
+- **Dados pessoais:** nenhum dado pessoal de entrevistados, nenhum segredo.
+- **Relatórios de sprint:** use só dados conferidos no GitHub (PRs, aprovações, issues). O que depende da equipe (gate, feedback, retrospectiva) fica _a preencher pela equipe_.
+
+## Fatos que costumam sair errado
+
+- **Produção:**
+    - API: `https://alcadas-core.onrender.com/api`
+    - frontend: `https://alcadas-producao-f40ec.web.app`
+    - `alcadas-api.onrender.com` e `alcadas-app.web.app` **não existem** (`alcadas-core#153`). As menções na ADR-012 são históricas.
+- **Teste de contrato:** o `alcadas-core` usa a cópia v0.1 do contrato em `apps/api-e2e/contrato/openapi.yaml`. Mudar este arquivo não quebra o CI do core.
+- **Bugs:** a lista viva fica em `docs/testes/registro-bugs.md` (BUG-00x ↔ issue ↔ teste). O `relatorio-v1.md` é uma foto de 24/11.
+
+## Registro de mudanças significativas
+
+- **02/12/2026:**
+    - OpenAPI v0.4.0 com os domínios reais e as rotas novas: T05, T06, `/organizacao/fluxos`, membros de departamento e a exportação da trilha implementada.
+    - Relatório da Sprint 4.
+    - Registro de Bugs.
+    - Domínios corrigidos na ADR-011.

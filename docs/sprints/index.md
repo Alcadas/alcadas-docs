@@ -7,8 +7,8 @@ Cada sprint tem um relatório com o objetivo, as entregas por papel, os Pull Req
 | 1 | 05/10 a 18/10/2026 | Checkpoint 1 — Fundação | 13 | 6 de 6 | [Sprint 1](relatorio-sprint-1.md) |
 | 2 | 19/10 a 01/11/2026 | Checkpoint 2 — Núcleo Funcional | 13 | 4 de 8 (em 05/11) | [Sprint 2](relatorio-sprint-2.md) |
 | 3 | 02/11 a 15/11/2026 | Checkpoint 3 — Nuvem e Integração | 20 | 7 de 25 (até 15/11) | [Sprint 3](relatorio-sprint-3.md) |
-| 4 | 16/11 a 29/11/2026 | Checkpoint 4 — Qualidade e Estabilização | — | — | _em andamento_ |
-| 5 | 30/11 a 05/12/2026 | Demo Day | — | — | _a iniciar_ |
+| 4 | 16/11 a 29/11/2026 | Checkpoint 4 — Qualidade e Estabilização | 28 | 22 de 23 (em 02/12) | [Sprint 4](relatorio-sprint-4.md) |
+| 5 | 30/11 a 05/12/2026 | Demo Day | — | — | _em andamento_ |
 
 ---
 

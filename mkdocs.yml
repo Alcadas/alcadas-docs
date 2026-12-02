@@ -104,10 +104,11 @@ nav:
           - "ADR-011: Plano Custo Zero (Render + Spark)": arquitetura/adrs/ADR-011-hospedagem-render-firebase-spark.md
           - "ADR-012: Contrato da API v0.3 (produção)": arquitetura/adrs/ADR-012-contrato-api-v0-3-producao.md
   - "API (OpenAPI)":
-      - "Especificação OpenAPI v0.3": api/index.md
+      - "Especificação OpenAPI v0.4": api/index.md
   - "Testes e QA":
       - "Estratégia de Testes": testes/estrategia_de_testes.md
       - "Relatório de Testes v1": testes/relatorio-v1.md
+      - "Registro de Bugs": testes/registro-bugs.md
   - Governança:
       - "Definition of Done (DoD)": governanca/dod.md
       - "Regras do Repositório": governanca/regras-repositorio.md
@@ -122,3 +123,4 @@ nav:
       - "Sprint 1 — Fundação": sprints/relatorio-sprint-1.md
       - "Sprint 2 — Núcleo Funcional": sprints/relatorio-sprint-2.md
       - "Sprint 3 — Nuvem e Integração": sprints/relatorio-sprint-3.md
+      - "Sprint 4 — Qualidade e Estabilização": sprints/relatorio-sprint-4.md
