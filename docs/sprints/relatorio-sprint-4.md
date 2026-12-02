@@ -113,8 +113,8 @@ Os bugs encontrados e corrigidos estão no [Registro de Bugs](../testes/registro
 | :--- | :--- |
 | `alcadas-core#118`: uso do orçamento mensal do departamento | Decisão do PO e do cliente. O campo "Teto Orçamentário Mensal" continua só informativo. |
 | `alcadas-core#123`: "Menu mais coletado" | Decisão do PO e do cliente. Precisa de esclarecimento. |
-| `alcadas-core#111`: associação entre departamento e unidade | O código e os testes já foram mergeados no `#136`. Falta fechar a issue. |
-| `alcadas-core#120` e `#121`: detalhes da solicitação e Galeria de Modelos | Implementados em PR para a `develop`, aguardando revisão. |
+| `alcadas-core#111`: associação entre departamento e unidade | Corrigida no `#136`. Falta fechar a issue. |
+| `alcadas-core#120` e `#121`: detalhes da solicitação e Galeria de Modelos | Na `develop` desde 02/12 (`#156` e `#150`). |
 | `alcadas-core#122`: Kanban | Spike fora do escopo desta entrega. |
 | `alcadas-docs#19`: aval do professor para as exceções da ADR-011 | Aguardando resposta. |
 
@@ -128,6 +128,6 @@ _a preencher pela equipe_
 
 ## 7. Próximos Passos — Sprint 5 (Demo Day)
 
-- Revisar e mergear `#120`, `#152`, `#153`, `#154` e `#155` na `develop` (o `#121` já entrou), e depois a release para a `main`.
+- `#120`, `#121`, `#152`, `#153`, `#154` e `#155` já estão na `develop` (02/12). Falta a release para a `main`, e depois a release para a `main`.
 - Fechar as decisões `#118` e `#123` com o cliente.
 - Ensaiar a demonstração na URL publicada (`https://alcadas-producao-f40ec.web.app`), acordando a API do Render antes.

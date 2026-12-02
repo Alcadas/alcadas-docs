@@ -42,11 +42,11 @@ Contrato da API REST do **Alçadas** no **Checkpoint 4** (qualidade e estabiliza
 | `GET` | `/solicitacoes/{id}/trilha` | Elos SHA-256 da solicitação (US-07) | Aprovadores, `AUDITOR`, `ADMIN`, autor | `200` | `401`, `403`, `404` | ✅ |
 | `POST` | `/solicitacoes/{id}/trilha/verificar` | Recalcular a cadeia e apontar adulteração (US-08) | Aprovadores, `AUDITOR`, `ADMIN`, autor | `200` | `401`, `403`, `404` | ✅ |
 | `GET` | `/solicitacoes/{id}/trilha/exportar` | Exportar CSV/JSON (US-13) | `AUDITOR`, `ADMIN`, `DIRETOR_CFO`, `SUPER_USER` | `200` | `400`, `401`, `403`, `404` | ✅ |
-| `PUT` | `/solicitacoes/{id}` | Editar ou reenviar após ajuste, ou guardar rascunho (T05) | Autor | `200` | `400`, `401`, `403`, `404`, `422` | ✅ (autoria: 🔍 `#154`) |
-| `POST` | `/solicitacoes/{id}/cancelar` | Cancelar a própria solicitação em ajuste (T06, exclusão lógica) | Autor | `200` | `401`, `403`, `404`, `409` | 🔍 `#120` |
+| `PUT` | `/solicitacoes/{id}` | Editar ou reenviar após ajuste, ou guardar rascunho (T05) | Autor | `200` | `400`, `401`, `403`, `404`, `422` | ✅ |
+| `POST` | `/solicitacoes/{id}/cancelar` | Cancelar a própria solicitação em ajuste (T06, exclusão lógica) | Autor | `200` | `401`, `403`, `404`, `409` | ✅ |
 | `GET` | `/organizacao/fluxos` | Fluxos de aprovação e catálogo de regras | Autenticado | `200` | `401` | ✅ |
-| `PUT` | `/organizacao/fluxos` | Gravar fluxos e regras (lista completa de fluxos) | `ADMIN`, `DIRETOR_CFO`, `SUPER_USER` | `200` | `400`, `401`, `403` | ✅ (RBAC: 🔍 `#152`) |
-| `DELETE` | `/organizacao/fluxos/{id}` | Excluir um fluxo | `ADMIN`, `DIRETOR_CFO`, `SUPER_USER` | `200` | `401`, `403` | ✅ (RBAC: 🔍 `#152`) |
+| `PUT` | `/organizacao/fluxos` | Gravar fluxos e regras (lista completa de fluxos) | `ADMIN`, `DIRETOR_CFO`, `SUPER_USER` | `200` | `400`, `401`, `403` | ✅ |
+| `DELETE` | `/organizacao/fluxos/{id}` | Excluir um fluxo | `ADMIN`, `DIRETOR_CFO`, `SUPER_USER` | `200` | `401`, `403` | ✅ |
 | `GET` | `/organizacao/departamentos/{departmentId}/membros` | Membros do departamento com busca, filtros e paginação | Autenticado do tenant | `200` | `400`, `401`, `403`, `404` | ✅ |
 | `GET` | `/saas/tenants` | Listar todas as empresas clientes | `SUPER_USER` | `200` | `401`, `403` | ✅ |
 | `PUT` | `/saas/tenants/{tenantId}` | Criar/atualizar empresa e provisionar colaboradores no Firebase Auth | `SUPER_USER`; `ADMIN` só da própria empresa | `200` | `400`, `401`, `403`, `404` | ✅ |

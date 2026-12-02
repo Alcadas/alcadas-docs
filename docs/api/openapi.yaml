@@ -1175,7 +1175,7 @@ paths:
         O reenvio reavalia o limite do aprovador (`422 VALOR_ACIMA_DO_LIMITE`), o anti-fracionamento
         de 30 dias e a duplicidade de 7 dias (RF05/RF06, alcadas-core#109), e tudo entra na trilha.
         Solicitações `APROVADA` ou `REJEITADA` não podem ser editadas. Só o autor pode chamar
-        (alcadas-core#154, em revisão; antes da correção qualquer papel do tenant conseguia editar).
+        (alcadas-core#154; antes da correção qualquer papel do tenant conseguia editar).
       operationId: atualizarSolicitacao
       tags: [Solicitações]
       x-implementado: true
@@ -1558,7 +1558,7 @@ paths:
         O papel libera a rota; o caso de uso confere se quem chama é o autor.
       operationId: cancelarSolicitacao
       tags: [Solicitações]
-      x-implementado: em-revisao
+      x-implementado: true
       parameters:
         - name: id
           in: path
@@ -1632,7 +1632,7 @@ paths:
         Grava os fluxos e as regras enviados. Quando `workflows` é enviado, a lista é tratada como
         completa: fluxos do tenant que não estão nela são **excluídos**. Regras com `faixas` são
         validadas (faixas contíguas, mínimo < máximo, só a última sem limite) antes de qualquer
-        gravação. Escrita restrita a `ADMIN`, `DIRETOR_CFO` e `SUPER_USER` (alcadas-core#152, em revisão;
+        gravação. Escrita restrita a `ADMIN`, `DIRETOR_CFO` e `SUPER_USER` (alcadas-core#152;
         antes da correção qualquer papel autenticado conseguia gravar).
       operationId: gravarFluxosOrganizacao
       tags: [Fluxos]
@@ -1683,7 +1683,7 @@ paths:
       operationId: excluirFluxoOrganizacao
       tags: [Fluxos]
       x-implementado: true
-      description: Restrita a `ADMIN`, `DIRETOR_CFO` e `SUPER_USER` (alcadas-core#152, em revisão).
+      description: Restrita a `ADMIN`, `DIRETOR_CFO` e `SUPER_USER` (alcadas-core#152).
       parameters:
         - name: id
           in: path
