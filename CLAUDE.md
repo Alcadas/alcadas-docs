@@ -39,5 +39,6 @@ O deploy (`deploy-docs.yml`) roda só a partir da `main`.
 - **02/12/2026:**
     - OpenAPI v0.4.0 com os domínios reais e as rotas novas: T05, T06, `/organizacao/fluxos`, membros de departamento e a exportação da trilha implementada.
     - Relatório da Sprint 4.
-    - Registro de Bugs.
+    - Registro de Bugs, com BUG-010 a BUG-014, da conferência com o app rodando.
+    - OpenAPI v0.4.1: centro de custo precisa existir e estar ativo no tenant (`alcadas-core#169`), e `versao` é obrigatória no cancelamento.
     - Domínios corrigidos na ADR-011.

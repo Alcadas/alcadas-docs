@@ -24,7 +24,7 @@ info:
     `true` = já está na branch `develop`; `em-revisao` = implementada em PR aberto;
     `false` = prevista para um checkpoint futuro. Histórico de versões em
     `docs/api/index.md` e decisões em ADR-008, ADR-009 e ADR-011.
-  version: 0.4.0
+  version: 0.4.1
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
@@ -137,7 +137,9 @@ components:
         centroCustoId:
           type: string
           example: CC-FIN-01
-          description: Identificador do centro de custo cadastrado.
+          description: >-
+            Identificador de um centro de custo cadastrado e ativo no tenant do token. ID que não
+            existe, de outro tenant ou de centro inativo → `400` (CA-02.1, alcadas-core#169).
         valor:
           type: number
           format: double
@@ -301,6 +303,9 @@ components:
       properties:
         centroCustoId:
           type: string
+          description: >-
+            Se mudar, precisa ser um centro de custo cadastrado e ativo no tenant; senão `400`
+            (CA-02.1, alcadas-core#169). Manter o centro atual não passa por essa conferência.
         categoria:
           type: string
         valor:
@@ -319,11 +324,12 @@ components:
     CancelamentoSolicitacaoDto:
       type: object
       description: Cancelamento pelo autor (T06). Exclusão lógica, registrada na trilha.
+      required: [versao]
       properties:
         versao:
           type: integer
-          example: 2
-          description: Versão atual da solicitação (OCC).
+          example: 3
+          description: Versão atual da solicitação (OCC, CA-05.1). Ausente ou diferente da atual → `409 CONFLITO_VERSAO`.
         motivo:
           type: string
           example: A compra não é mais necessária.
@@ -1056,7 +1062,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/SolicitacaoResponseDto'
         '400':
-          description: Dados inválidos (campos faltantes ou justificativa insuficiente).
+          description: >-
+            Dados inválidos: campo faltante, justificativa insuficiente, ou centro de custo que não
+            existe ou está inativo no tenant (alcadas-core#169).
           content:
             application/json:
               schema:
@@ -1199,7 +1207,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/SolicitacaoResponseDto'
         '400':
-          description: Solicitação finalizada, valor ≤ 0 ou com mais de duas casas decimais.
+          description: >-
+            Solicitação finalizada, valor ≤ 0 ou com mais de duas casas decimais, ou troca para um
+            centro de custo que não existe ou está inativo no tenant (alcadas-core#169).
           content:
             application/json:
               schema:
@@ -1597,7 +1607,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: '`TRANSICAO_INVALIDA` (a solicitação não está `EM_AJUSTE`) ou `CONFLITO_VERSAO`.'
+          description: '`TRANSICAO_INVALIDA` (a solicitação não está `EM_AJUSTE`) ou `CONFLITO_VERSAO` (`versao` ausente ou desatualizada).'
           content:
             application/json:
               schema:

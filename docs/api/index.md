@@ -1,4 +1,4 @@
-# Especificação OpenAPI v0.4.0
+# Especificação OpenAPI v0.4.1
 
 Contrato da API REST do **Alçadas** no **Checkpoint 4** (qualidade e estabilização). O arquivo fonte, validado contra o schema oficial do OpenAPI 3.0, está em [`docs/api/openapi.yaml`](openapi.yaml). As convenções estão no [ADR-009](../arquitetura/adrs/ADR-009-contrato-api-v0-2.md).
 
@@ -16,7 +16,8 @@ Contrato da API REST do **Alçadas** no **Checkpoint 4** (qualidade e estabiliza
 
 | Versão | Data | Mudanças |
 | :--- | :--- | :--- |
-| **0.4.0** | 02/12/2026 | Domínios reais de produção (`alcadas-core.onrender.com` e `alcadas-producao-f40ec.web.app`, `alcadas-core#153`); `GET /solicitacoes/{id}/trilha/exportar` implementada (`alcadas-core#138`) com `400` para formato inválido; novas rotas `PUT /solicitacoes/{id}` (T05, só o autor depois do `alcadas-core#154`), `POST /solicitacoes/{id}/cancelar` (T06, `alcadas-core#120`), `GET`/`PUT /organizacao/fluxos` e `DELETE /organizacao/fluxos/{id}` (escrita restrita a `ADMIN`, `DIRETOR_CFO` e `SUPER_USER` depois do `alcadas-core#152`) e `GET /organizacao/departamentos/{departmentId}/membros` (`alcadas-core#116`). |
+| **0.4.1** | 02/12/2026 | `centroCustoId` precisa ser um centro cadastrado e ativo no tenant em `POST /solicitacoes` e na troca de centro do `PUT /solicitacoes/{id}`; senão `400` (CA-02.1, `alcadas-core#169`, em revisão no PR `#172`). `versao` obrigatória em `POST /solicitacoes/{id}/cancelar`, como a API já exigia (a v0.4.0 a marcava como opcional). |
+| 0.4.0 | 02/12/2026 | Domínios reais de produção (`alcadas-core.onrender.com` e `alcadas-producao-f40ec.web.app`, `alcadas-core#153`); `GET /solicitacoes/{id}/trilha/exportar` implementada (`alcadas-core#138`) com `400` para formato inválido; novas rotas `PUT /solicitacoes/{id}` (T05, só o autor depois do `alcadas-core#154`), `POST /solicitacoes/{id}/cancelar` (T06, `alcadas-core#120`), `GET`/`PUT /organizacao/fluxos` e `DELETE /organizacao/fluxos/{id}` (escrita restrita a `ADMIN`, `DIRETOR_CFO` e `SUPER_USER` depois do `alcadas-core#152`) e `GET /organizacao/departamentos/{departmentId}/membros` (`alcadas-core#116`). |
 | 0.3.0 | 22/11/2026 | Servidor de produção no Render; rotas `GET /saas/tenants`, `PUT /saas/tenants/{tenantId}` e `POST /saas/tenants/sync` com RBAC (`alcadas-core#28`); `/healthz` devolve o SHA do commit publicado e `/readyz` documenta o `503 NAO_PRONTO` e o cache de 60 s (`alcadas-core#29`); `GET /solicitacoes/{id}` implementada (BUG-002, `alcadas-core#92`); cabeçalho `X-Request-Id` (`alcadas-core#35`); `x-implementado` atualizado para o que já está na `develop`; tetos N1/N2/N3 com `minimum: 0.01` no lugar de `exclusiveMinimum: true`, que o validador do teste de contrato (`jest-openapi`) recusava. |
 | 0.2.0 | 01/11/2026 | Jornada 1 (`/centros-custo`, `/alcadas/tetos`); `/healthz` e `/readyz` públicos; `versao` obrigatório nas decisões; respostas `403`/`404`/`409` detalhadas com códigos `TRANSICAO_INVALIDA` e `CONFLITO_VERSAO`; campo `motivo` na verificação da trilha; paginação limitada a 50; servidor fictício de produção removido; extensão `x-implementado`. |
 | 0.1.0 | 18/10/2026 | Contrato inicial do Checkpoint 1 (solicitações, decisão e trilha). |
@@ -77,6 +78,7 @@ Cria uma nova solicitação no status `PENDENTE` e gera automaticamente o **Elo 
   ```
 - **Regras de Negócio e Erros:**
   - `400 Bad Request`: Se faltar qualquer campo obrigatório, se o valor for ≤ 0, ou se a justificativa tiver menos de 30 caracteres para valores acima da faixa base da categoria (`CA-02.2`).
+  - `400 Bad Request`: Se o `centroCustoId` não for um centro de custo cadastrado e ativo no tenant do token (`CA-02.1`, `alcadas-core#169`). O centro decide o fluxo e as faixas de alçada, e um ID inventado faria o pedido cair nas faixas padrão.
 
 ---
 
@@ -213,7 +215,7 @@ Ao salvar, cada departamento vira centro de custo, a empresa ganha as faixas N1/
 | Rota | Quando | Resultado |
 | :--- | :--- | :--- |
 | `PUT /solicitacoes/{id}` | A solicitação voltou com pedido de ajuste (ou ainda está `PENDENTE`) | Com `rascunho: true` continua `EM_AJUSTE`; sem ele volta para `PENDENTE`. O limite do aprovador, o anti-fracionamento (30 dias) e a duplicidade (7 dias) são reavaliados e um bloqueio responde `422` e entra na trilha. |
-| `POST /solicitacoes/{id}/cancelar` | O autor desiste de uma solicitação `EM_AJUSTE` | Exclusão lógica: status `REJEITADA` e elo `REJEICAO` com `transicao: T06` e `desistencia: true` na trilha. Fora de `EM_AJUSTE` → `409 TRANSICAO_INVALIDA`. |
+| `POST /solicitacoes/{id}/cancelar` com `{ versao, motivo? }` | O autor desiste de uma solicitação `EM_AJUSTE` | `versao` é obrigatória, como nas decisões (OCC). Exclusão lógica: status `REJEITADA` e elo `REJEICAO` com `transicao: T06` e `desistencia: true` na trilha. Fora de `EM_AJUSTE` → `409 TRANSICAO_INVALIDA`. |
 
 Nas duas rotas só o autor pode agir. Qualquer outro usuário do tenant recebe `403`, inclusive aprovadores e auditores (segregação de funções, ADR-007).
 
