@@ -14,6 +14,7 @@ Legenda: ✅ corrigido na `develop` · 🔍 correção em PR aberto · ⏳ abert
 | BUG-006 | [`#152`](https://github.com/Alcadas/alcadas-core/issues/152) | Qualquer papel autenticado gravava ou excluía os fluxos de aprovação da organização | RBAC (ADR-007) | Branch `fix/#152-rbac-fluxos-organizacao` | `saas.controller.spec.ts` (RBAC de `PUT`/`DELETE /organizacao/fluxos`) | 🔍 |
 | BUG-007 | [`#153`](https://github.com/Alcadas/alcadas-core/issues/153) | O `render.yaml` e a documentação apontavam para domínios que não são os de produção, o que quebraria o CORS num novo blueprint | ADR-011 | Branch `fix/#153-dominios-producao` | Smoke test da URL publicada (`#148`) | 🔍 |
 | BUG-008 | [`#154`](https://github.com/Alcadas/alcadas-core/issues/154) | O T05 (`PUT /solicitacoes/{id}`) não conferia a autoria: aprovador ou auditor do mesmo tenant reescrevia o pedido de outra pessoa | SoD (ADR-007) | Branch `fix/#154-t05-somente-autor` | `decisoes.service.spec.ts` (T05 só pelo autor) | 🔍 |
+| BUG-009 | [`#161`](https://github.com/Alcadas/alcadas-core/issues/161) | Aviso crítico novo no `websocket-driver < 0.8.0` (GHSA-v36f-rjg3-3v46), dependência de produção via `faye-websocket` (Firebase), reprovava o `npm audit` do CI em todos os PRs | Segurança (CI, CP4) | `overrides` do `faye-websocket` → `websocket-driver ^0.8.3` | Job "Varredura de Dependências" do CI | 🔍 |
 
 ---
 
@@ -43,6 +44,11 @@ Legenda: ✅ corrigido na `develop` · 🔍 correção em PR aberto · ⏳ abert
 - **Correção:**
     - `403` quando quem chama não é o `solicitanteId`, a mesma regra do cancelamento T06 (`#120`);
     - o frontend só chama a rota para as solicitações do próprio usuário, então nada muda para o autor.
+
+### BUG-009: `npm audit` crítico no `websocket-driver`
+
+- **Causa:** em 02/12/2026 saiu o GHSA-v36f-rjg3-3v46 (crítico) para o `websocket-driver < 0.8.0`. A versão 0.7.5 chegava na produção pelo `faye-websocket`, e o CI bloqueia `critical` em `npm audit --omit=dev`. Todos os PRs para a `develop` ficaram vermelhos.
+- **Correção:** `overrides` restrito ao `faye-websocket` (`websocket-driver ^0.8.3`), que aceita `>=0.5.1`. O `sockjs`, só de desenvolvimento, continua na 0.7.5 e fica fora do `--omit=dev`.
 
 ### Teste quebrado na branch do `#120` (sem issue)
 
