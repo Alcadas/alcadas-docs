@@ -98,12 +98,12 @@ Oito PRs foram mergeados sem aprovação registrada: `#99`, `#100`, `#101`, `#10
 
 ## 4. Bugs
 
-Os bugs encontrados e corrigidos estão no [Registro de Bugs](../testes/registro-bugs.md). Na sprint fecharam o BUG-005 (`#107`) e as correções de reenvio (`#109`) e de departamento e unidade (`#110`). Na revisão de 02/12 entraram quatro novos, todos com PR de correção aberto:
+Os bugs encontrados e corrigidos estão no [Registro de Bugs](../testes/registro-bugs.md). Na sprint fecharam o BUG-005 (`#107`) e as correções de reenvio (`#109`) e de departamento e unidade (`#110`). Na revisão de 02/12 entraram quatro novos:
 
 - BUG-006: RBAC de `/organizacao/fluxos` (`#152`);
 - BUG-007: domínios de produção errados (`#153`);
 - BUG-008: o T05 não conferia a autoria (`#154`);
-- BUG-009: `npm audit` crítico no `websocket-driver` (`#161`).
+- BUG-009: `npm audit` crítico no `websocket-driver` (`#161`), já corrigido na `develop`.
 
 ---
 
@@ -128,6 +128,6 @@ _a preencher pela equipe_
 
 ## 7. Próximos Passos — Sprint 5 (Demo Day)
 
-- Mergear primeiro o PR do `#161` (destrava o CI) e depois revisar e mergear `#120`, `#121`, `#152`, `#153`, `#154` e `#155` na `develop`, e depois a release para a `main`.
+- Revisar e mergear `#120`, `#152`, `#153`, `#154` e `#155` na `develop` (o `#121` já entrou), e depois a release para a `main`.
 - Fechar as decisões `#118` e `#123` com o cliente.
 - Ensaiar a demonstração na URL publicada (`https://alcadas-producao-f40ec.web.app`), acordando a API do Render antes.
