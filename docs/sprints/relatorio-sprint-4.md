@@ -105,6 +105,15 @@ Os bugs encontrados e corrigidos estão no [Registro de Bugs](../testes/registro
 - BUG-008: o T05 não conferia a autoria (`#154`);
 - BUG-009: `npm audit` crítico no `websocket-driver` (`#161`), já corrigido na `develop`.
 
+Na conferência com o app rodando, de 02 a 03/12, entraram mais seis. Todos estão na `develop` (PRs `#164`, `#166`, `#168`, `#171`, `#172` e `#174`):
+
+- BUG-010: o dashboard chamava `GET /saas/tenants` para todos os papéis (`#163`);
+- BUG-011: moeda e números no formato americano (`#165`);
+- BUG-012: atalhos do dashboard para papéis sem acesso (`#167`);
+- BUG-013: solicitação aceitava centro de custo inexistente no tenant (`#169`);
+- BUG-014: `web-e2e` vermelho na `develop` depois da landing e do novo login (`#170`);
+- BUG-015: solicitação rejeitada aparecia como "Etapa 1 de 2" (`#173`).
+
 ---
 
 ## 5. Pendências e Impedimentos
@@ -128,6 +137,6 @@ _a preencher pela equipe_
 
 ## 7. Próximos Passos — Sprint 5 (Demo Day)
 
-- `#120`, `#121`, `#152`, `#153`, `#154` e `#155` já estão na `develop` (02/12). Falta a release para a `main`, e depois a release para a `main`.
+- `#120`, `#121`, `#152`, `#153`, `#154`, `#155`, `#163`, `#165`, `#167`, `#169`, `#170`, `#173` e `#175` já estão na `develop` (02 e 03/12). Falta a release para a `main`.
 - Fechar as decisões `#118` e `#123` com o cliente.
 - Ensaiar a demonstração na URL publicada (`https://alcadas-producao-f40ec.web.app`), acordando a API do Render antes.

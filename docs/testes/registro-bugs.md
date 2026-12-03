@@ -15,11 +15,12 @@ Legenda: ✅ corrigido na `develop` · 🔍 correção em PR aberto · ⏳ abert
 | BUG-007 | [`#153`](https://github.com/Alcadas/alcadas-core/issues/153) | O `render.yaml` e a documentação apontavam para domínios que não são os de produção, o que quebraria o CORS num novo blueprint | ADR-011 | PR `#158` | Smoke test da URL publicada (`#148`) | ✅ |
 | BUG-008 | [`#154`](https://github.com/Alcadas/alcadas-core/issues/154) | O T05 (`PUT /solicitacoes/{id}`) não conferia a autoria: aprovador ou auditor do mesmo tenant reescrevia o pedido de outra pessoa | SoD (ADR-007) | PR `#159` | `decisoes.service.spec.ts` (T05 só pelo autor) | ✅ |
 | BUG-009 | [`#161`](https://github.com/Alcadas/alcadas-core/issues/161) | Aviso crítico novo no `websocket-driver < 0.8.0` (GHSA-v36f-rjg3-3v46), dependência de produção via `faye-websocket` (Firebase), reprovava o `npm audit` do CI em todos os PRs | Segurança (CI, CP4) | `a0569d5` (`overrides` global → `websocket-driver ^0.8.1`, entrou pelo PR `#150`) | Jobs "Varredura de Dependências" e "Varredura da Imagem Docker" do CI | ✅ |
-| BUG-010 | [`#163`](https://github.com/Alcadas/alcadas-core/issues/163) | O dashboard chamava `GET /saas/tenants` para todos os papéis; quem não era `SUPER_USER` recebia `403` a cada abertura da tela | RBAC (ADR-007) | PR `#164` | `settings.service.spec.ts` (carga de tenants só para o `SUPER_USER`) | 🔍 |
-| BUG-011 | [`#165`](https://github.com/Alcadas/alcadas-core/issues/165) | Valores e números saíam no formato americano (`R$3,200.00`) porque o app não registrava o locale `pt-BR` | RNF de usabilidade (moeda BRL) | PR `#166` | `app.config.spec.ts` (`R$ 1.400,00`, `2.000,50`) | 🔍 |
-| BUG-012 | [`#167`](https://github.com/Alcadas/alcadas-core/issues/167) | O banner do dashboard mostrava "Ir para Aprovações" e "Nova Solicitação" a papéis sem acesso; o clique voltava ao dashboard sem aviso | SoD (ADR-007) | PR `#168` | `dashboard.component.spec.ts` (atalhos por papel) | 🔍 |
-| BUG-013 | [`#169`](https://github.com/Alcadas/alcadas-core/issues/169) | `POST /solicitacoes` e a troca de centro no T05 aceitavam um `centroCustoId` inexistente, de outro tenant ou inativo; o pedido fugia das regras do centro e caía nas faixas padrão | CA-02.1 / RN01 | PR `#172` | `solicitacoes.service.spec.ts` e `decisoes.service.spec.ts` (describes do #169) | 🔍 |
-| BUG-014 | [`#170`](https://github.com/Alcadas/alcadas-core/issues/170) | Os 8 testes de tela (`web-e2e`) falhavam na `develop` depois da landing e do novo login (#151), e isso reprovava todos os PRs | CI (DoD) | PR `#171` | O próprio `web-e2e` (8 testes) | 🔍 |
+| BUG-010 | [`#163`](https://github.com/Alcadas/alcadas-core/issues/163) | O dashboard chamava `GET /saas/tenants` para todos os papéis; quem não era `SUPER_USER` recebia `403` a cada abertura da tela | RBAC (ADR-007) | PR `#164` | `settings.service.spec.ts` (carga de tenants só para o `SUPER_USER`) | ✅ |
+| BUG-011 | [`#165`](https://github.com/Alcadas/alcadas-core/issues/165) | Valores e números saíam no formato americano (`R$3,200.00`) porque o app não registrava o locale `pt-BR` | RNF de usabilidade (moeda BRL) | PR `#166` | `app.config.spec.ts` (`R$ 1.400,00`, `2.000,50`) | ✅ |
+| BUG-012 | [`#167`](https://github.com/Alcadas/alcadas-core/issues/167) | O banner do dashboard mostrava "Ir para Aprovações" e "Nova Solicitação" a papéis sem acesso; o clique voltava ao dashboard sem aviso | SoD (ADR-007) | PR `#168` | `dashboard.component.spec.ts` (atalhos por papel) | ✅ |
+| BUG-013 | [`#169`](https://github.com/Alcadas/alcadas-core/issues/169) | `POST /solicitacoes` e a troca de centro no T05 aceitavam um `centroCustoId` inexistente, de outro tenant ou inativo; o pedido fugia das regras do centro e caía nas faixas padrão | CA-02.1 / RN01 | PR `#172` | `solicitacoes.service.spec.ts` e `decisoes.service.spec.ts` (describes do #169) | ✅ |
+| BUG-014 | [`#170`](https://github.com/Alcadas/alcadas-core/issues/170) | Os 8 testes de tela (`web-e2e`) falhavam na `develop` depois da landing e do novo login (#151), e isso reprovava todos os PRs | CI (DoD) | PR `#171` | O próprio `web-e2e` (8 testes) | ✅ |
+| BUG-015 | [`#173`](https://github.com/Alcadas/alcadas-core/issues/173) | Solicitação rejeitada aparecia como "Etapa 1 de 2" num card "Fluxo em Andamento" | Tela de detalhes (#120) | PR `#174` | `requests.mapper.spec.ts` e `requests.component.spec.ts` (#173) | ✅ |
 
 ---
 
@@ -57,7 +58,7 @@ Legenda: ✅ corrigido na `develop` · 🔍 correção em PR aberto · ⏳ abert
 
 ### Conferência com o app rodando (02/12/2026)
 
-Os bugs BUG-010 a BUG-013 apareceram ao rodar a `develop` com os emuladores (`demo-alcadas`), o seed, a API e o frontend. O BUG-014 apareceu ao rodar o `web-e2e` como o CI roda. A conferência entrou com cada usuário do seed (`admin`, `solicitante`, `gerente` e `auditor` da StartOp, e o `solicitante` da Empresa B) e chamou a API direto com o token de cada um. O que passou:
+Os bugs BUG-010 a BUG-013 e o BUG-015 apareceram ao rodar a `develop` com os emuladores (`demo-alcadas`), o seed, a API e o frontend. O BUG-014 apareceu ao rodar o `web-e2e` como o CI roda. A conferência entrou com cada usuário do seed (`admin`, `solicitante`, `gerente` e `auditor` da StartOp, e o `solicitante` da Empresa B) e chamou a API direto com o token de cada um. O que passou:
 
 - **T05 só pelo autor:**
     - gerente e auditor recebem `403`;
@@ -126,6 +127,13 @@ Os bugs BUG-010 a BUG-013 apareceram ao rodar a `develop` com os emuladores (`de
     - o teste sem login confere a landing e o redirecionamento de `/dashboard` para `/login`;
     - o modal é conferido pelos rótulos novos.
 - **Resultado:** 8 de 8 passando com emuladores novos.
+
+### BUG-015: etapa de solicitação finalizada
+
+- **Causa:** no fluxo padrão de 2 etapas, `fluxoDaAlcada()` só punha na etapa 2 a solicitação `APROVADA`. O cabeçalho do card do fluxo era fixo em "Fluxo em Andamento".
+- **Correção:**
+    - `APROVADA` e `REJEITADA` ficam na etapa da decisão (2 de 2);
+    - o card mostra "Fluxo Encerrado" nos drawers de Solicitações e Aprovações.
 
 ### Contrato do T06 com `versao` opcional (sem issue)
 
