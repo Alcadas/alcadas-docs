@@ -19,7 +19,7 @@ Nenhuma rota da API mudou. Os PRs vão para a `develop` do `alcadas-core`.
 | 5 (faixa por valor) | [`#194`](https://github.com/Alcadas/alcadas-core/issues/194) | [`#195`](https://github.com/Alcadas/alcadas-core/pull/195) | Mesclado |
 | 6, 7 e 8 (Editor de Fluxo) | [`#196`](https://github.com/Alcadas/alcadas-core/issues/196) | [`#197`](https://github.com/Alcadas/alcadas-core/pull/197) | Mesclado |
 | 9 (andamento das aprovações) | [`#198`](https://github.com/Alcadas/alcadas-core/issues/198) | [`#199`](https://github.com/Alcadas/alcadas-core/pull/199) | Mesclado |
-| 1 (painel do solicitante) | [`#200`](https://github.com/Alcadas/alcadas-core/issues/200) | [`#201`](https://github.com/Alcadas/alcadas-core/pull/201) | Em revisão |
+| 1 (painel do solicitante) | [`#200`](https://github.com/Alcadas/alcadas-core/issues/200) | [`#201`](https://github.com/Alcadas/alcadas-core/pull/201) | Mesclado |
 | 3 ("Pedir novamente") | [`#202`](https://github.com/Alcadas/alcadas-core/issues/202) | [`#203`](https://github.com/Alcadas/alcadas-core/pull/203) | Mesclado |
 | 5 (BUG-016) | [`#184`](https://github.com/Alcadas/alcadas-core/issues/184) | [`#204`](https://github.com/Alcadas/alcadas-core/pull/204) | Mesclado |
 | 4 (rota de simulação) | — | — | [ADR-013](../arquitetura/adrs/ADR-013-rota-de-simulacao.md) proposta |
