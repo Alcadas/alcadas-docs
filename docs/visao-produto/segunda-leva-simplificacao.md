@@ -20,8 +20,8 @@ Nenhuma rota da API mudou. Os PRs vão para a `develop` do `alcadas-core`.
 | 6, 7 e 8 (Editor de Fluxo) | [`#196`](https://github.com/Alcadas/alcadas-core/issues/196) | [`#197`](https://github.com/Alcadas/alcadas-core/pull/197) | Mesclado |
 | 9 (andamento das aprovações) | [`#198`](https://github.com/Alcadas/alcadas-core/issues/198) | [`#199`](https://github.com/Alcadas/alcadas-core/pull/199) | Mesclado |
 | 1 (painel do solicitante) | [`#200`](https://github.com/Alcadas/alcadas-core/issues/200) | [`#201`](https://github.com/Alcadas/alcadas-core/pull/201) | Em revisão |
-| 3 ("Pedir novamente") | [`#202`](https://github.com/Alcadas/alcadas-core/issues/202) | [`#203`](https://github.com/Alcadas/alcadas-core/pull/203) | Em revisão |
-| 5 (BUG-016) | [`#184`](https://github.com/Alcadas/alcadas-core/issues/184) | [`#204`](https://github.com/Alcadas/alcadas-core/pull/204) | Em revisão |
+| 3 ("Pedir novamente") | [`#202`](https://github.com/Alcadas/alcadas-core/issues/202) | [`#203`](https://github.com/Alcadas/alcadas-core/pull/203) | Mesclado |
+| 5 (BUG-016) | [`#184`](https://github.com/Alcadas/alcadas-core/issues/184) | [`#204`](https://github.com/Alcadas/alcadas-core/pull/204) | Mesclado |
 | 4 (rota de simulação) | — | — | [ADR-013](../arquitetura/adrs/ADR-013-rota-de-simulacao.md) proposta |
 
 ## Primeira leva (entregue em PR)
@@ -97,7 +97,7 @@ A primeira leva não muda a API. Os PRs foram mesclados na `develop` do `alcadas
 | A prioridade da lista é inferida do valor; o seletor saiu do formulário no `#179`. | `inferirPrioridade` | Produto: se precisar de prioridade real, ela entra no contrato da API. | ⬜ |
 | O histórico mostra o ID técnico do autor (ex.: `dev-master`), não o nome. | `etapasDaTrilha` | Técnico: a trilha grava só o ID, então o nome precisa vir de uma consulta. | ⬜ |
 | A página `create-request` não tem rota: o formulário real é o modal da lista. | `apps/web/.../pages/create-request/` | Técnico: remover o código morto. | ⬜ |
-| "Editar Solicitação" aparece para aprovadores que não são autores, e a API recusa. | [BUG-016](../testes/registro-bugs.md) | Corrigir (`#184`). | ✅ A issue foi fechada sem correção. O PR [`#204`](https://github.com/Alcadas/alcadas-core/pull/204) corrige. |
+| "Editar Solicitação" aparece para aprovadores que não são autores, e a API recusa. | [BUG-016](../testes/registro-bugs.md) | Corrigir (`#184`). | ✅ A issue foi fechada sem correção. O PR [`#204`](https://github.com/Alcadas/alcadas-core/pull/204) corrigiu (mesclado em 03/12). |
 | **Novo (03/12):** o `GET /solicitacoes` devolve os pedidos do tenant inteiro para qualquer papel, inclusive para o solicitante, que vê os pedidos dos colegas. | `SolicitacoesController.listar` | Produto e segurança: a lista do solicitante deve ser só dele? Filtrar na API muda o contrato e o aviso de 30 dias do item 3 (ver a [ADR-013](../arquitetura/adrs/ADR-013-rota-de-simulacao.md)). | ⬜ |
 
 ### ✅ 6. Cabeçalho do Editor de Fluxo

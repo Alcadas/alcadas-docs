@@ -51,4 +51,4 @@ O deploy (`deploy-docs.yml`) roda só a partir da `main`.
     - ADR-013 (proposta): rota `POST /solicitacoes/simulacao`, que depende de trocar a leitura da coleção inteira no `RiscosService` por consulta indexada.
     - `CA-12.4` (anexos) suspenso em Histórias de Usuário, Rastreabilidade e RF10.
     - Achado: o `GET /solicitacoes` devolve o tenant inteiro para qualquer papel. Decisão pendente.
-    - BUG-016: a `#184` foi fechada sem correção, que agora vem no PR `alcadas-core#204`.
+    - BUG-016: a `#184` foi fechada sem correção. O PR `alcadas-core#204` corrigiu e foi mesclado.
