@@ -96,3 +96,15 @@ Durante a validação técnica do Checkpoint 1, foram executados e homologados o
      - *Cenário B:* Listagem da empresa A não retorna solicitações da empresa B (`GET /api/solicitacoes`).
    - Conforme previsto para o Checkpoint 1, os testes encontram-se temporariamente marcados com `it.skip` para ativação assim que as rotas de negócio forem conectadas à base no Checkpoint 2.
 
+## 7. Evolução da Suíte e Execução em CI (03/12/2026)
+
+Com o fechamento das entregas de Fluxos Inteligentes (`#187`, `#189`, `#192`), Trilha em Grafo (`#206`) e Torre de Controle de Fluxos (`#209`), a suíte automatizada do monorepo `alcadas-core` atingiu **1.021+ testes unitários** distribuídos por projeto:
+
+| Projeto Nx | Ferramenta | Testes unitários | Escopo principal |
+| :--- | :--- | :-: | :--- |
+| `models` (`libs/shared/models`) | Jest | 40 | Motor `aplicarFluxo()`, cálculo de SLA/quórum e prévia compartilhada |
+| `api` (`apps/api`) | Jest | 449 | Máquina de estados, RBAC/SoD, OCC, Motor de Riscos, Trilha SHA-256 e fluxos |
+| `web` (`apps/web`) | Jest | 532 | Componentes, formulários, simulador de impacto, Torre de Controle e grafo de auditoria |
+
+Na esteira do GitHub Actions (`alcadas-core#207`), os testes unitários rodam via `nx affected` em PRs para `develop` (e suíte completa na `main`), enquanto `api-e2e` e `web-e2e` executam em paralelo conforme os projetos afetados.
+

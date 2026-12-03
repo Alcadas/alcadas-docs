@@ -39,10 +39,10 @@ A tabela a seguir detalha para cada transição: **Estado de Origem**, **Evento 
 | # | Origem | Evento / Gatilho | Condição de Guarda | Papel Autorizado | Destino | Resposta HTTP | Log da Cadeia (SHA-256) |
 | :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
 | **T01** | `[*] (Inexistente)` | `SUBMETER` | Campos obrigatórios presentes; valor > 0; justificativa ≥ 30 chars se valor > base; tenant válido. | `SOLICITANTE` | `PENDENTE` | `201 Created` | **Log 1:** `CRIACAO_SOLICITACAO` |
-| **T02** | `PENDENTE` | `APROVAR` | `valor <= tetoAlcada` E `autorId != aprovadorId` E `versao == versaoAtual`. | `USER_NORMAL` / `SUPER_USER` | `APROVADA` | `200 OK` | **Log 2:** `APROVACAO` |
+| **T02** | `PENDENTE` | `APROVAR` | Competência válida (`valor <= tetoAlcada` ou cargo autorizado na etapa atual do fluxo personalizado em `etapasFluxo`) E `autorId != aprovadorId` E `versao == versaoAtual`. Para quórum `DUPLO`/`UNANIME`, o mesmo aprovador não pode assinar duas vezes a mesma etapa; aprovações parciais (`1/2`) mantêm `PENDENTE` e incrementam `aprovacoesEtapaAtual`. | `USER_NORMAL` / `SUPER_USER` | `PENDENTE` (parcial/próxima etapa) ou `APROVADA` (etapa final concluída) | `200 OK` | **Log 2:** `APROVACAO` |
 | **T03** | `PENDENTE` | `REJEITAR` | Motivo de rejeição informado com tamanho ≥ 10 caracteres E `versao == versaoAtual`. | `USER_NORMAL` / `SUPER_USER` | `REJEITADA` | `200 OK` | **Log 3:** `REJEICAO` |
 | **T04** | `PENDENTE` | `SOLICITAR_AJUSTE` | Motivo do ajuste informado com tamanho ≥ 10 caracteres E `versao == versaoAtual`. | `USER_NORMAL` / `SUPER_USER` | `EM_AJUSTE` | `200 OK` | **Log 4:** `PEDIDO_AJUSTE` |
-| **T05** | `EM_AJUSTE` | `REENVIAR` | `autorId == usuarioLogado` E justificativa de ajuste informada E dados corrigidos. | `SOLICITANTE` | `PENDENTE` | `200 OK` | **Log 5:** `REENVIO_SOLICITACAO` |
+| **T05** | `EM_AJUSTE` | `REENVIAR` | `autorId == usuarioLogado` E justificativa de ajuste informada E dados corrigidos. Quando `valor`, `categoria` ou `centroCustoId` é alterado, o motor reavalia o fluxo (`aplicarFluxo`) e recalcula etapas, quórum e SLA. | `SOLICITANTE` | `PENDENTE` | `200 OK` | **Log 5:** `REENVIO_SOLICITACAO` |
 | **T06** | `EM_AJUSTE` | `CANCELAR` | Desistência voluntária pelo autor ou ausência de correção no prazo. | `SOLICITANTE` | `REJEITADA` | `200 OK` | **Log 3:** `REJEICAO` (Desistência) |
 
 ---
@@ -61,6 +61,7 @@ Toda tentativa de quebra de regra de governança ou concorrência é interceptad
 | **N06** | `REJEITADA` | `APROVAR` / `REJEITAR` | **Mutação em Estado Terminal:** Solicitação já rejeitada e encerrada. | Qualquer Papel | Permanece `REJEITADA` | `409 Conflict` | Tentativa bloqueada |
 | **N07** | `PENDENTE` | `REJEITAR` / `AJUSTE` | **Validação Falha:** Motivo com menos de 10 caracteres ou ausente. | Aprovador | Permanece `PENDENTE` | `400 Bad Request` | Não gera elo (Validação DTO) |
 | **N08** | Qualquer | Qualquer Ação | **Isolamento de Tenant (`RNF07`):** Usuário da Empresa A acessando Empresa B. | Qualquer Papel | Nenhuma alteração | `403` ou `404` | Log de Segurança / Alerta |
+| **N09** | `PENDENTE` | `APROVAR` | **Assinatura Duplicada no Quórum:** Mesmo aprovador tentando assinar novamente a etapa atual em fluxo com quórum `DUPLO` ou `UNANIME`. | `USER_NORMAL` / `SUPER_USER` | Permanece `PENDENTE` | `409 Conflict` | Tentativa bloqueada (Quórum exige aprovadores distintos) |
 
 ---
 

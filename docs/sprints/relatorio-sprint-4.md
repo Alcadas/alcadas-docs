@@ -48,6 +48,16 @@ Depois do gate (30/11 a 02/12) entraram:
 - reorganização das configurações (`#147`);
 - smoke test da URL publicada (`#148`).
 
+Em 03/12 também foram entregues no `alcadas-core`:
+
+- fluxos inteligentes por categoria e departamento + motor `aplicarFluxo()` (`#187`);
+- melhorias de IHC e navegação (`#188`) e simplificação de fluxos, Modo Simples e catálogo de regras (`#189`);
+- integração completa de regras vivas (`regraCatalogoId`), quórum `DUPLO`/`UNANIME`, `slaExpiraEm`, tela real de auditoria SHA-256, notificações e `DELETE /organizacao/regras/{id}` (`#192`);
+- visualização da trilha de auditoria em grafo (`#206`);
+- otimização do GitHub Actions com `nx affected`, E2E paralelo e reuso de artefato no deploy (`#207`);
+- release `develop` → `main` em produção (`#208`);
+- Navegação Onda 3 (`Ctrl+K`, 404, `/solicitacoes/nova`) e Torre de Controle de Fluxos (`#209`, aberto para revisão).
+
 | Indicador | Valor |
 | :--- | :-: |
 | Pull Requests mergeados | 28 (27 no `alcadas-core`, 1 no `alcadas-docs`) |

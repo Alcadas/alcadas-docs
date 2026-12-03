@@ -52,3 +52,4 @@ O deploy (`deploy-docs.yml`) roda só a partir da `main`.
     - `CA-12.4` (anexos) suspenso em Histórias de Usuário, Rastreabilidade e RF10.
     - Achado: o `GET /solicitacoes` devolve o tenant inteiro para qualquer papel. Decisão pendente.
     - BUG-016: a `#184` foi fechada sem correção. O PR `alcadas-core#204` corrigiu e foi mesclado.
+- **03/12/2026 (OpenAPI v0.5.0 e ADR-014):** contrato `docs/api/openapi.yaml` atualizado para `v0.5.0` (`DELETE /organizacao/regras/{id}`, campos de fluxo/quórum/SLA em `SolicitacaoResponseDto`, `409` de assinatura duplicada e validações `400`/`409` em `PUT /organizacao/fluxos`); criada `ADR-014` (fluxos inteligentes por categoria/departamento e catálogo de regras); atualizados `modelo-dados.md`, `tabela-transicoes.md`, `regras-repositorio.md`, `estrategia_de_testes.md`, `relatorio-sprint-4.md` e `segunda-leva-simplificacao.md` com as entregas `#187`–`#209`.

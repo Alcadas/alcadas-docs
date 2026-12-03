@@ -24,7 +24,7 @@ info:
     `true` = já está na branch `develop`; `em-revisao` = implementada em PR aberto;
     `false` = prevista para um checkpoint futuro. Histórico de versões em
     `docs/api/index.md` e decisões em ADR-008, ADR-009 e ADR-011.
-  version: 0.4.1
+  version: 0.5.0
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
@@ -247,6 +247,39 @@ components:
           type: string
           format: date-time
           example: '2026-10-20T18:00:00.000Z'
+        etapasFluxo:
+          type: array
+          items:
+            type: string
+          nullable: true
+          example: ['APROVADOR_N1', 'APROVADOR_N2', 'DIRETOR_CFO']
+          description: Papéis reais da esteira de aprovação derivados dos nós do fluxo ativo.
+        quorumFluxo:
+          type: string
+          enum: [UNICO, DUPLO, UNANIME]
+          nullable: true
+          description: Regra de quórum exigida na etapa do fluxo.
+        aprovacoesEtapaAtual:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: IDs dos aprovadores que já assinaram a etapa atual em fluxos com quórum `DUPLO` ou `UNANIME`.
+        slaHoras:
+          type: number
+          nullable: true
+          example: 24
+          description: Prazo de SLA configurado no nó `SLA_TIMER` do fluxo (em horas).
+        slaExpiraEm:
+          type: string
+          format: date-time
+          nullable: true
+          description: Instante limite calculado para o SLA da etapa atual.
+        tetoMaximo:
+          type: number
+          nullable: true
+          example: 15000
+          description: Teto monetário máximo configurado no fluxo aplicado.
         updatedAt:
           type: string
           format: date-time
@@ -1244,7 +1277,11 @@ paths:
   /solicitacoes/{id}/aprovar:
     post:
       summary: Aprovar solicitação financeira
-      description: Registra parecer favorável de aprovador competente, avança para APROVADA e grava o elo Log 2 na trilha.
+      description: >-
+        Registra parecer favorável de aprovador competente e grava elo na trilha SHA-256.
+        Em fluxos multi-etapa avança `etapaAtual` mantendo `PENDENTE`; em fluxos com quórum
+        `DUPLO` ou `UNANIME` a 1ª assinatura registra `aprovacoesEtapaAtual` (`1/2`) e mantém
+        `PENDENTE` até a 2ª assinatura distinta (`alcadas-core#192`).
       operationId: aprovarSolicitacao
       tags: [Solicitações]
       x-implementado: true
@@ -1296,7 +1333,8 @@ paths:
         '409':
           description: >-
             `CONFLITO_VERSAO` — versão ausente, desatualizada ou outra decisão gravada antes (CA-05.1);
-            `TRANSICAO_INVALIDA` — solicitação já está em APROVADA, REJEITADA ou EM_AJUSTE (CA-03.4).
+            `TRANSICAO_INVALIDA` — solicitação já está em APROVADA, REJEITADA ou EM_AJUSTE (CA-03.4);
+            assinatura duplicada pelo mesmo aprovador na mesma etapa em quórum `DUPLO` ou `UNANIME` (`alcadas-core#192`).
           content:
             application/json:
               schema:
@@ -1669,7 +1707,7 @@ paths:
                     type: integer
                     example: 1
         '400':
-          description: Regra com faixas de valor inválidas (nada é gravado).
+          description: Regra com faixas de valor inválidas ou fluxo ativo sem categoria/departamento válido (nada é gravado).
           content:
             application/json:
               schema:
@@ -1682,6 +1720,12 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
           description: Papel sem permissão para alterar fluxos (alcadas-core#152).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflito — já existe outro fluxo ativo para o mesmo par `categoria + departamento` (alcadas-core#187).
           content:
             application/json:
               schema:
@@ -1723,6 +1767,49 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
           description: Papel sem permissão para excluir fluxos (alcadas-core#152).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /organizacao/regras/{id}:
+    delete:
+      summary: Excluir uma regra reutilizável do catálogo da organização
+      operationId: excluirRegraCatalogoOrganizacao
+      tags: [Fluxos]
+      x-implementado: true
+      description: >-
+        Remove permanentemente uma regra customizada da coleção `rules_catalog` do tenant ativo.
+        Restrita a `ADMIN`, `DIRETOR_CFO` e `SUPER_USER` (`alcadas-core#192`).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Regra removida do catálogo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, deletedId]
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  deletedId:
+                    type: string
+                    example: rule-1764720000000
+        '401':
+          description: Não autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Papel sem permissão para excluir regras do catálogo.
           content:
             application/json:
               schema:
