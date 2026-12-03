@@ -105,8 +105,9 @@ nav:
           - "ADR-011: Plano Custo Zero (Render + Spark)": arquitetura/adrs/ADR-011-hospedagem-render-firebase-spark.md
           - "ADR-012: Contrato da API v0.3 (produção)": arquitetura/adrs/ADR-012-contrato-api-v0-3-producao.md
           - "ADR-013: Rota de simulação (proposta)": arquitetura/adrs/ADR-013-rota-de-simulacao.md
+          - "ADR-014: Fluxos inteligentes por categoria": arquitetura/adrs/ADR-014-fluxos-inteligentes-por-categoria.md
   - "API (OpenAPI)":
-      - "Especificação OpenAPI v0.4": api/index.md
+      - "Especificação OpenAPI v0.5": api/index.md
   - "Testes e QA":
       - "Estratégia de Testes": testes/estrategia_de_testes.md
       - "Relatório de Testes v1": testes/relatorio-v1.md

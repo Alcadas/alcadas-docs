@@ -140,6 +140,10 @@ firestore/
 │       │   └── {costCenterId}
 │       ├── approval_tiers/
 │       │   └── {tierId}
+│       ├── workflows/
+│       │   └── {workflowId}
+│       ├── rules_catalog/
+│       │   └── {ruleId}
 │       ├── delegations/
 │       │   └── {delegationId}
 │       └── requests/
@@ -169,8 +173,44 @@ firestore/
 | `suspiciousDuplicate` | `boolean` | Flag gerada pelo Motor de Riscos para duplicidades em 7 dias (`RF06`). |
 | `splitSuspected` | `boolean` | Flag gerada pelo Motor de Riscos para janela de 30 dias (`RF05`). |
 | `lastDecisionReason` | `string?` | Motivo de ajuste ou rejeição (mínimo de 10 caracteres). |
+| `origemFluxo` | `string?` | Origem do roteamento aplicado (`CATEGORIA` para fluxo personalizado ou `PADRAO` para esteira padrão). |
+| `etapasFluxo` | `array<object>?` | Sequência de etapas resolvidas pelo motor de fluxo (`ordem`, `cargo`, `obrigatoria`, `aprovadorNome`). |
+| `quorumFluxo` | `string?` | Quórum exigido na etapa (`UNICO`, `DUPLO` ou `UNANIME`). |
+| `aprovacoesEtapaAtual` | `array<object>?` | Registro de assinaturas parciais já coletadas na etapa atual para quórum `DUPLO`/`UNANIME`. |
+| `slaHoras` | `integer?` | Prazo de SLA (em horas) configurado no nó de aprovação/escalonamento do fluxo. |
+| `slaExpiraEm` | `string? (ISO 8601)` | Data/hora limite calculada na abertura ou mudança de etapa para monitoramento de SLA. |
+| `tetoMaximo` | `number? (float64)` | Teto máximo de valor considerado na avaliação de alçada ou nó de condição do fluxo. |
 | `createdAt` | `timestamp` | Carimbo UTC de criação. |
 | `updatedAt` | `timestamp` | Carimbo UTC da última atualização. |
+
+#### Coleção: `workflows` (`/tenants/{tenantId}/workflows/{workflowId}`)
+
+Armazena fluxos inteligentes configuráveis por categoria e departamento (conforme [ADR-014](adrs/ADR-014-fluxos-inteligentes-por-categoria.md)).
+
+| Campo | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `id` | `string` | Identificador único do fluxo (ex.: `FLX-01`). |
+| `name` | `string` | Nome amigável exibido na gestão de alçadas e torre de controle. |
+| `category` | `string` | Categoria alvo (ex.: `TI`, `VIAGENS`, `INFRAESTRUTURA`). |
+| `department` | `string` | Departamento específico ou `TODOS` como fallback da categoria. |
+| `active` | `boolean` | Indica se o fluxo está ativo para novas solicitações e reenvios. |
+| `quorum` | `string` | Quórum padrão (`UNICO` \| `DUPLO` \| `UNANIME`). |
+| `ceilingAmount` | `number?` | Teto opcional que dispara escalonamento ou bloqueio. |
+| `nodes` | `array<object>` | Nós do fluxo (`START`, `CONDITION_VALUE`, `RISK_CHECK`, `APPROVAL_LEVEL`, `ESCALATION`, `END`). Nós de aprovação/condição podem referenciar `regraCatalogoId` para herança em tempo real. |
+| `updatedAt` | `timestamp` | Carimbo UTC da última alteração. |
+
+#### Coleção: `rules_catalog` (`/tenants/{tenantId}/rules_catalog/{ruleId}`)
+
+Catálogo reutilizável de regras organizacionais vinculáveis a múltiplos fluxos (`#189`, `#192`).
+
+| Campo | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `id` | `string` | Identificador único da regra (ex.: `REG-01`). |
+| `nome` | `string` | Título da regra no catálogo. |
+| `tipo` | `string` | Tipo da regra (ex.: `FAIXA_VALOR`, `QUORUM`, `SLA`, `RISCO`). |
+| `ativa` | `boolean` | Controla se a regra está habilitada. |
+| `faixas` | `array<object>?` | Faixas de valor (`valorMin`, `valorMax`, `cargo`, `quorum`, `slaHoras`) propagadas aos nós que referenciam `regraCatalogoId`. |
+| `updatedAt` | `timestamp` | Carimbo UTC da última alteração. |
 
 #### Subcoleção: `audit_blocks` (`.../requests/{requestId}/audit_blocks/{seq}`)
 

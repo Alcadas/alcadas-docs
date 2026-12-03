@@ -1,4 +1,4 @@
-# Especificação OpenAPI v0.4.1
+# Especificação OpenAPI v0.5.0
 
 Contrato da API REST do **Alçadas** no **Checkpoint 4** (qualidade e estabilização). O arquivo fonte, validado contra o schema oficial do OpenAPI 3.0, está em [`docs/api/openapi.yaml`](openapi.yaml). As convenções estão no [ADR-009](../arquitetura/adrs/ADR-009-contrato-api-v0-2.md).
 
@@ -16,7 +16,8 @@ Contrato da API REST do **Alçadas** no **Checkpoint 4** (qualidade e estabiliza
 
 | Versão | Data | Mudanças |
 | :--- | :--- | :--- |
-| **0.4.1** | 02/12/2026 | `centroCustoId` precisa ser um centro cadastrado e ativo no tenant em `POST /solicitacoes` e na troca de centro do `PUT /solicitacoes/{id}`; senão `400` (CA-02.1, `alcadas-core#169`, PR `#172`). `versao` obrigatória em `POST /solicitacoes/{id}/cancelar`, como a API já exigia (a v0.4.0 a marcava como opcional). |
+| **0.5.0** | 03/12/2026 | Nova rota `DELETE /organizacao/regras/{id}` (`ADMIN`, `DIRETOR_CFO`, `SUPER_USER`, `alcadas-core#192`); novos campos em `SolicitacaoResponseDto` (`origemFluxo`, `etapasFluxo`, `quorumFluxo`, `aprovacoesEtapaAtual`, `slaHoras`, `slaExpiraEm`, `tetoMaximo`); suporte a Quórum `DUPLO` e `UNANIME` em `POST /solicitacoes/{id}/aprovar` (assinatura parcial `1/2` e `409` em assinatura duplicada); validação `400`/`409` em `PUT /organizacao/fluxos` garantindo categoria/departamento válidos e unicidade de fluxo ativo (`alcadas-core#187`, `#192`). |
+| 0.4.1 | 02/12/2026 | `centroCustoId` precisa ser um centro cadastrado e ativo no tenant em `POST /solicitacoes` e na troca de centro do `PUT /solicitacoes/{id}`; senão `400` (CA-02.1, `alcadas-core#169`, PR `#172`). `versao` obrigatória em `POST /solicitacoes/{id}/cancelar`, como a API já exigia (a v0.4.0 a marcava como opcional). |
 | 0.4.0 | 02/12/2026 | Domínios reais de produção (`alcadas-core.onrender.com` e `alcadas-producao-f40ec.web.app`, `alcadas-core#153`); `GET /solicitacoes/{id}/trilha/exportar` implementada (`alcadas-core#138`) com `400` para formato inválido; novas rotas `PUT /solicitacoes/{id}` (T05, só o autor depois do `alcadas-core#154`), `POST /solicitacoes/{id}/cancelar` (T06, `alcadas-core#120`), `GET`/`PUT /organizacao/fluxos` e `DELETE /organizacao/fluxos/{id}` (escrita restrita a `ADMIN`, `DIRETOR_CFO` e `SUPER_USER` depois do `alcadas-core#152`) e `GET /organizacao/departamentos/{departmentId}/membros` (`alcadas-core#116`). |
 | 0.3.0 | 22/11/2026 | Servidor de produção no Render; rotas `GET /saas/tenants`, `PUT /saas/tenants/{tenantId}` e `POST /saas/tenants/sync` com RBAC (`alcadas-core#28`); `/healthz` devolve o SHA do commit publicado e `/readyz` documenta o `503 NAO_PRONTO` e o cache de 60 s (`alcadas-core#29`); `GET /solicitacoes/{id}` implementada (BUG-002, `alcadas-core#92`); cabeçalho `X-Request-Id` (`alcadas-core#35`); `x-implementado` atualizado para o que já está na `develop`; tetos N1/N2/N3 com `minimum: 0.01` no lugar de `exclusiveMinimum: true`, que o validador do teste de contrato (`jest-openapi`) recusava. |
 | 0.2.0 | 01/11/2026 | Jornada 1 (`/centros-custo`, `/alcadas/tetos`); `/healthz` e `/readyz` públicos; `versao` obrigatório nas decisões; respostas `403`/`404`/`409` detalhadas com códigos `TRANSICAO_INVALIDA` e `CONFLITO_VERSAO`; campo `motivo` na verificação da trilha; paginação limitada a 50; servidor fictício de produção removido; extensão `x-implementado`. |
@@ -46,8 +47,9 @@ Contrato da API REST do **Alçadas** no **Checkpoint 4** (qualidade e estabiliza
 | `PUT` | `/solicitacoes/{id}` | Editar ou reenviar após ajuste, ou guardar rascunho (T05) | Autor | `200` | `400`, `401`, `403`, `404`, `422` | ✅ |
 | `POST` | `/solicitacoes/{id}/cancelar` | Cancelar a própria solicitação em ajuste (T06, exclusão lógica) | Autor | `200` | `401`, `403`, `404`, `409` | ✅ |
 | `GET` | `/organizacao/fluxos` | Fluxos de aprovação e catálogo de regras | Autenticado | `200` | `401` | ✅ |
-| `PUT` | `/organizacao/fluxos` | Gravar fluxos e regras (lista completa de fluxos) | `ADMIN`, `DIRETOR_CFO`, `SUPER_USER` | `200` | `400`, `401`, `403` | ✅ |
+| `PUT` | `/organizacao/fluxos` | Gravar fluxos e regras (valida categoria/departamento e unicidade) | `ADMIN`, `DIRETOR_CFO`, `SUPER_USER` | `200` | `400`, `401`, `403`, `409` | ✅ |
 | `DELETE` | `/organizacao/fluxos/{id}` | Excluir um fluxo | `ADMIN`, `DIRETOR_CFO`, `SUPER_USER` | `200` | `401`, `403` | ✅ |
+| `DELETE` | `/organizacao/regras/{id}` | Excluir uma regra reutilizável do catálogo (`rules_catalog`) | `ADMIN`, `DIRETOR_CFO`, `SUPER_USER` | `200` | `401`, `403` | ✅ |
 | `GET` | `/organizacao/departamentos/{departmentId}/membros` | Membros do departamento com busca, filtros e paginação | Autenticado do tenant | `200` | `400`, `401`, `403`, `404` | ✅ |
 | `GET` | `/saas/tenants` | Listar todas as empresas clientes | `SUPER_USER` | `200` | `401`, `403` | ✅ |
 | `PUT` | `/saas/tenants/{tenantId}` | Criar/atualizar empresa e provisionar colaboradores no Firebase Auth | `SUPER_USER`; `ADMIN` só da própria empresa | `200` | `400`, `401`, `403`, `404` | ✅ |

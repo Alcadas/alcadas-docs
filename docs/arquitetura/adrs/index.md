@@ -21,6 +21,7 @@ Este catálogo documenta os **Registros de Decisões de Arquitetura** (*Architec
 | [**ADR-011**](ADR-011-hospedagem-render-firebase-spark.md) | Plano Custo Zero: API no Render e Firebase no plano Spark (sem voucher do GCP) | **Aceito pela equipe** (aguarda aprovação do professor) | `RNF05`, `RNF06` | 2026-11-01 |
 | [**ADR-012**](ADR-012-contrato-api-v0-3-producao.md) | Contrato da API v0.3.0: produção no Render e rotas de plataforma (`saas/tenants`) | **Proposto** | `RF01`, `RNF07`, `RNF09` | — |
 | [**ADR-013**](ADR-013-rota-de-simulacao.md) | Rota de simulação de fluxo, teto e fracionamento (`POST /solicitacoes/simulacao`) | **Proposta** | `RF05` (`US-06`), `RF02` (`US-02`), `RNF06` | — |
+| [**ADR-014**](ADR-014-fluxos-inteligentes-por-categoria.md) | Fluxos inteligentes por categoria, departamento e catálogo reutilizável de regras | **Aceito** | `RF01`, `RF02`, `RF03`, `RF05`, `RF10` | 2026-12-03 |
 
 ---
 
@@ -42,6 +43,7 @@ Este catálogo documenta os **Registros de Decisões de Arquitetura** (*Architec
 ## Segunda leva da simplificação (03/12)
 
 - **ADR-013** propõe uma rota que simula o pedido sem gravar nada (fluxo, teto e janela de 30 dias), para o formulário avisar com o mesmo código da API. Antes de virar issue, a equipe precisa aprovar a troca da leitura da coleção inteira por uma consulta indexada (Plano Custo Zero).
+- **ADR-014** formaliza o motor de fluxos inteligentes por categoria e departamento (`aplicarFluxo()` em `@alcadas-core/models`), a propagação viva de regras do catálogo (`regraCatalogoId`), o quórum `DUPLO`/`UNANIME` e o SLA por etapa (`alcadas-core#187`, `#189`, `#192`).
 
 ---
 

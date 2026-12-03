@@ -6,7 +6,7 @@ Estas regras fazem a [Definition of Done](dod.md) valer na prática: **nenhum c�
 | :--- | :--- | :--- |
 | Template de PR com checklist da DoD | [`.github/PULL_REQUEST_TEMPLATE.md`](https://github.com/Alcadas/alcadas-core/blob/develop/.github/PULL_REQUEST_TEMPLATE.md) | [`.github/PULL_REQUEST_TEMPLATE.md`](https://github.com/Alcadas/alcadas-docs/blob/main/.github/PULL_REQUEST_TEMPLATE.md) |
 | CODEOWNERS (revisor chamado automaticamente) | [`.github/CODEOWNERS`](https://github.com/Alcadas/alcadas-core/blob/develop/.github/CODEOWNERS) | [`.github/CODEOWNERS`](https://github.com/Alcadas/alcadas-docs/blob/main/.github/CODEOWNERS) |
-| CI obrigatório | `Validação de Código, Testes e Build` | `MkDocs Build Check` e `Validar contrato OpenAPI` |
+| CI obrigatório | `Varredura de Segredos (Gitleaks)` e `Validação de Código, Testes e Build` | `MkDocs Build Check` e `Validar contrato OpenAPI` |
 | Branches protegidas | `main` e `develop` | `main` |
 
 ---
@@ -33,7 +33,7 @@ Feita por quem é **admin** da organização em **Settings → Branches → Add 
 | Required approvals | **1** |
 | Dismiss stale pull request approvals when new commits are pushed | ✅ |
 | Require review from Code Owners | ✅ |
-| Require status checks to pass before merging | ✅ — core: `Validação de Código, Testes e Build`; docs: `MkDocs Build Check`, `Validar contrato OpenAPI` |
+| Require status checks to pass before merging | ✅ — core: `Varredura de Segredos (Gitleaks)`, `Validação de Código, Testes e Build`; docs: `MkDocs Build Check`, `Validar contrato OpenAPI` |
 | Require branches to be up to date before merging | ✅ |
 | Require conversation resolution before merging | ✅ |
 | Do not allow bypassing the above settings | ✅ (vale também para admins) |
@@ -50,3 +50,14 @@ Feita por quem é **admin** da organização em **Settings → Branches → Add 
 - Isolamento de tenant e papel nas rotas tocadas ([ADR-007](../arquitetura/adrs/ADR-007-rbac-e-sod.md)).
 - Nenhum segredo no código e nenhum dado pessoal em log.
 - Nenhum serviço novo (Firebase, Render…) sem ADR ou aprovação do Tech Lead, e nada que exija cartão ou plano Blaze ([FinOps](../finops/index.md)).
+
+---
+
+## 4. Otimização do CI/CD no `alcadas-core`
+
+A partir do PR `alcadas-core#207`, a esteira do monorepo foi otimizada para reduzir o tempo de feedback sem perder cobertura na `main`:
+
+- **Detecção de escopo (`changes`) e `nx affected`:** em PRs para `develop`, o job `Validação de Código, Testes e Build` executa `lint`, `test` e `build` apenas nos projetos afetados; em PRs para `main` (ou pushes em `main`/`develop`), a validação roda em modo completo (`full=true`).
+- **E2E paralelo por escopo:** `api-e2e` e `web-e2e` executam em paralelo quando o respectivo projeto (ou `@alcadas-core/models`) é afetado, além de sempre rodarem em merges para `main`.
+- **Concorrência (`concurrency`):** novos commits no mesmo PR cancelam execuções anteriores em andamento tanto no CI quanto no workflow de Preview (`preview.yml`).
+- **Reuso de artefato no deploy:** o workflow `deploy-prod.yml` reutiliza o artefato `web-dist-prod` já compilado na etapa de build, evitando recompilação redundante no Firebase Hosting.

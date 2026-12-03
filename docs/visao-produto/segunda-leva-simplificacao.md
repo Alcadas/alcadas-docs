@@ -24,6 +24,21 @@ Nenhuma rota da API mudou. Os PRs vão para a `develop` do `alcadas-core`.
 | 5 (BUG-016) | [`#184`](https://github.com/Alcadas/alcadas-core/issues/184) | [`#204`](https://github.com/Alcadas/alcadas-core/pull/204) | Mesclado |
 | 4 (rota de simulação) | — | — | [ADR-013](../arquitetura/adrs/ADR-013-rota-de-simulacao.md) proposta |
 
+## Entregas complementares de plataforma e UX (03/12)
+
+Em paralelo e logo após a segunda leva, entraram no `alcadas-core` entregas de motor de fluxos, auditoria visual, CI/CD e governança operacional:
+
+| PR | Escopo | Situação |
+| :-- | :-- | :-- |
+| [`#187`](https://github.com/Alcadas/alcadas-core/pull/187) | Fluxos inteligentes por categoria + departamento e motor compartilhado `aplicarFluxo()` ([ADR-014](../arquitetura/adrs/ADR-014-fluxos-inteligentes-por-categoria.md)) | Mesclado |
+| [`#188`](https://github.com/Alcadas/alcadas-core/pull/188) | Navegação reorganizada em Operação/Governança, KPIs acionáveis e "Limpar filtros" | Mesclado |
+| [`#189`](https://github.com/Alcadas/alcadas-core/pull/189) | Cobertura por categoria, Modo Simples com simulador ao vivo e catálogo reutilizável de regras | Mesclado |
+| [`#192`](https://github.com/Alcadas/alcadas-core/pull/192) | Propagação viva `regraCatalogoId`, quórum `DUPLO`/`UNANIME`, `slaExpiraEm`, auditoria SHA-256 real, notificações, exportação CSV real e `DELETE /organizacao/regras/{id}` | Mesclado |
+| [`#206`](https://github.com/Alcadas/alcadas-core/pull/206) | Componente de trilha em grafo (`AuditTrailGraph`) integrado em Auditoria, Solicitações e Aprovações | Mesclado |
+| [`#207`](https://github.com/Alcadas/alcadas-core/pull/207) | CI otimizado (`changes`, `nx affected`, E2E paralelo, `concurrency` e reuso de artefato no deploy) | Mesclado |
+| [`#208`](https://github.com/Alcadas/alcadas-core/pull/208) | Release `develop` → `main` em produção | Mesclado |
+| [`#209`](https://github.com/Alcadas/alcadas-core/pull/209) | Navegação Onda 3 (`Ctrl+K`, títulos de rota, 404, `/solicitacoes/nova`, Tabela/Kanban persistido) + Torre de Controle de Fluxos (telemetria ao vivo, funil por etapa e Simulador de Impacto) | Aberto |
+
 ## Primeira leva (entregue em PR)
 
 A primeira leva não muda a API. Os PRs foram mesclados na `develop` do `alcadas-core` (a correção do `web-e2e` que veio depois deles está no [`#186`](https://github.com/Alcadas/alcadas-core/pull/186)).
@@ -56,6 +71,7 @@ A primeira leva não muda a API. Os PRs foram mesclados na `develop` do `alcadas
 
 - **Hoje:** a coluna "Solicitante" repete o próprio usuário quando ele está em "Minhas solicitações". Em 360 px, a tabela rola na horizontal dentro do cartão.
 - **Antes de tirar qualquer coluna:** conferir para que servem as caixas de seleção da lista. Se a exportação usa só as linhas marcadas, elas ficam. Se exporta tudo, viram ruído e podem sair.
+  - *Atualização (03/12, [`#192`](https://github.com/Alcadas/alcadas-core/pull/192)):* a exportação CSV real exporta todas as linhas filtradas da consulta (não depende das caixas de seleção individuais).
 - **Proposta:**
     - esconder "Solicitante" na visão do próprio solicitante;
     - em telas estreitas, trocar a tabela por cartões empilhados (título, valor, status e próxima ação).
