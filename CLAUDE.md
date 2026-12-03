@@ -45,3 +45,4 @@ O deploy (`deploy-docs.yml`) roda só a partir da `main`.
 - **03/12/2026:**
     - Checklist da segunda leva da simplificação (`docs/visao-produto/segunda-leva-simplificacao.md`): itens que dependem de design ou produto, e os achados da primeira leva (`alcadas-core#178` a `#180`).
     - BUG-016 no Registro de Bugs (`alcadas-core#184`), em aberto.
+    - Itens 6 a 9 do checklist: cabeçalho e campo "Unidade" do Editor de Fluxo, modo inicial (contraria o `alcadas-core#189`) e trilha do pedido. Aguardam validação da equipe antes de virar código.
