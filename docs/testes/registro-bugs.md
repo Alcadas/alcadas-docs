@@ -21,7 +21,7 @@ Legenda: ✅ corrigido na `develop` · 🔍 correção em PR aberto · ⏳ abert
 | BUG-013 | [`#169`](https://github.com/Alcadas/alcadas-core/issues/169) | `POST /solicitacoes` e a troca de centro no T05 aceitavam um `centroCustoId` inexistente, de outro tenant ou inativo; o pedido fugia das regras do centro e caía nas faixas padrão | CA-02.1 / RN01 | PR `#172` | `solicitacoes.service.spec.ts` e `decisoes.service.spec.ts` (describes do #169) | ✅ |
 | BUG-014 | [`#170`](https://github.com/Alcadas/alcadas-core/issues/170) | Os 8 testes de tela (`web-e2e`) falhavam na `develop` depois da landing e do novo login (#151), e isso reprovava todos os PRs | CI (DoD) | PR `#171` | O próprio `web-e2e` (8 testes) | ✅ |
 | BUG-015 | [`#173`](https://github.com/Alcadas/alcadas-core/issues/173) | Solicitação rejeitada aparecia como "Etapa 1 de 2" num card "Fluxo em Andamento" | Tela de detalhes (#120) | PR `#174` | `requests.mapper.spec.ts` e `requests.component.spec.ts` (#173) | ✅ |
-| BUG-016 | [`#184`](https://github.com/Alcadas/alcadas-core/issues/184) | "Editar Solicitação" aparece para aprovador que não é o autor; a API recusa o envio com `403` (T05) | CA-12.3 / SoD (ADR-007) | — | — | ⏳ |
+| BUG-016 | [`#184`](https://github.com/Alcadas/alcadas-core/issues/184) | "Editar Solicitação" aparece para aprovador que não é o autor; a API recusa o envio com `403` (T05) | CA-12.3 / SoD (ADR-007) | PR [`#204`](https://github.com/Alcadas/alcadas-core/pull/204) | `requests.component.spec.ts` (CA-12.3) | ✅ |
 
 ---
 
@@ -154,4 +154,5 @@ Os bugs BUG-010 a BUG-013 e o BUG-015 apareceram ao rodar a `develop` com os emu
 - **Impacto:** o aprovador preenche a edição e recebe `403` no envio. A API está certa: o T05 só aceita o autor (`#154`, BUG-008). Nada é gravado.
 - **Encontrado em:** conferência da primeira leva da simplificação (`alcadas-core#180`). O botão novo "Corrigir pedido" (PR `#183`) já confere a autoria do jeito certo.
 - **Correção sugerida:** editar só quando `solicitante.id` é o usuário atual, como em `canCancelSelected`.
+- **Situação em 03/12:** a issue `#184` foi fechada sem PR, e o botão continuava na `develop`. O PR `#204` aplicou a correção sugerida e foi mesclado na `develop` em 03/12.
 

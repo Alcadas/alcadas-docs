@@ -92,7 +92,7 @@ Histórias ainda não implementadas no `alcadas-core`; os casos de teste estão 
 | RF10 | **CA-12.1** — edição de pedido em status diferente de `EM_AJUSTE` retorna `409` | CT-20 | ⏳ Não executado |
 | RF10 | **CA-12.2** — o reenvio volta o status para `PENDENTE` e gera 1 novo elo | CT-21 | ⏳ Não executado |
 | RF10 | **CA-12.3** — só o autor original edita; outro usuário recebe `403` | CT-22 | ⏳ Não executado |
-| RF10 | **CA-12.4** — anexos até 5 MB cada e 3 por pedido; acima disso, recusado | CT-23 | ⏳ Não executado |
+| RF10 | ~~**CA-12.4** — anexos até 5 MB cada e 3 por pedido; acima disso, recusado~~ | CT-23 | ⏸️ Suspenso em 03/12 (a API não guarda arquivos, ADR-011) |
 
 ¹ **CT-01:** os pedidos de R$ 4.999,99 e R$ 5.000,00 são aprovados pelo Gerente, como esperado. O pedido de R$ 5.000,01 segue uma esteira de 3 etapas: o Gerente aprova a etapa dele (`200`), o pedido vai ao Diretor e, se o Gerente tentar aprovar também a etapa do Diretor, recebe `403`. Na execução de 18/11, o teste esperava `403` já na primeira aprovação e falhava. No commit `076457c` ele passou a verificar o `403` só na etapa do Diretor, e por isso passa. **O PO confirmou que o Gerente deve receber `403` já na primeira tentativa**, então o CA-01.2 não é atendido e foi aberto o BUG-005. O CT-01 deve voltar a esperar `403` na primeira aprovação.
 
