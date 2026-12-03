@@ -20,6 +20,7 @@ Este catálogo documenta os **Registros de Decisões de Arquitetura** (*Architec
 | [**ADR-010**](ADR-010-concorrencia-otimista-rest.md) | Concorrência otimista por precondição do Firestore (CP2) | **Aceito** (provisório) | `RF11` (`US-05`), `RF07` | 2026-11-01 |
 | [**ADR-011**](ADR-011-hospedagem-render-firebase-spark.md) | Plano Custo Zero: API no Render e Firebase no plano Spark (sem voucher do GCP) | **Aceito pela equipe** (aguarda aprovação do professor) | `RNF05`, `RNF06` | 2026-11-01 |
 | [**ADR-012**](ADR-012-contrato-api-v0-3-producao.md) | Contrato da API v0.3.0: produção no Render e rotas de plataforma (`saas/tenants`) | **Proposto** | `RF01`, `RNF07`, `RNF09` | — |
+| [**ADR-013**](ADR-013-rota-de-simulacao.md) | Rota de simulação de fluxo, teto e fracionamento (`POST /solicitacoes/simulacao`) | **Proposta** | `RF05` (`US-06`), `RF02` (`US-02`), `RNF06` | — |
 
 ---
 
@@ -35,6 +36,12 @@ Este catálogo documenta os **Registros de Decisões de Arquitetura** (*Architec
 ## Decisões do Checkpoint 3
 
 - **ADR-012** atualiza o contrato para a v0.3.0: servidor de produção no Render, cabeçalho `X-Request-Id` e as rotas de plataforma `saas/tenants`, única exceção à regra do ADR-009 de nunca receber `tenantId` na URL.
+
+---
+
+## Segunda leva da simplificação (03/12)
+
+- **ADR-013** propõe uma rota que simula o pedido sem gravar nada (fluxo, teto e janela de 30 dias), para o formulário avisar com o mesmo código da API. Antes de virar issue, a equipe precisa aprovar a troca da leitura da coleção inteira por uma consulta indexada (Plano Custo Zero).
 
 ---
 
