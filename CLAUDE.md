@@ -42,3 +42,6 @@ O deploy (`deploy-docs.yml`) roda só a partir da `main`.
     - Registro de Bugs, com BUG-010 a BUG-014, da conferência com o app rodando.
     - OpenAPI v0.4.1: centro de custo precisa existir e estar ativo no tenant (`alcadas-core#169`), e `versao` é obrigatória no cancelamento.
     - Domínios corrigidos na ADR-011.
+- **03/12/2026:**
+    - Checklist da segunda leva da simplificação (`docs/visao-produto/segunda-leva-simplificacao.md`): itens que dependem de design ou produto, e os achados da primeira leva (`alcadas-core#178` a `#180`).
+    - BUG-016 no Registro de Bugs (`alcadas-core#184`), em aberto.

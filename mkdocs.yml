@@ -76,6 +76,7 @@ nav:
       - "Cenário atual e Solução proposta": visao-produto/visao-produto.md
       - "Personas do Usuário": visao-produto/personas.md
       - "Cronograma da Equipe": visao-produto/cronograma.md
+      - "Simplificação: segunda leva": visao-produto/segunda-leva-simplificacao.md
       - "Processos de Negócio (BPMN)":
           - "Processo Atual (As-Is)": processos/bpmn-as-is.md
           - "Processo Proposto (To-Be)": processos/bpmn-to-be.md
