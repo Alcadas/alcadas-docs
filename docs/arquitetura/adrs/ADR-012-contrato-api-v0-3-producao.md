@@ -18,7 +18,7 @@ No Checkpoint 3 a API passou a expor a administração das empresas clientes (`a
 
 ## Decisão
 
-1. **Servidor de produção no contrato:** `https://alcadas-api.onrender.com/api` passa a ser o primeiro servidor do `openapi.yaml`, com o servidor local logo depois. A versão sobe para **0.3.0**.
+1. **Servidor de produção no contrato:** `https://alcadas-api.onrender.com/api` (hoje `https://alcadas-core.onrender.com/api`, corrigido na v0.4.0) passa a ser o primeiro servidor do `openapi.yaml`, com o servidor local logo depois. A versão sobe para **0.3.0**.
 2. **Exceção ao item 3 do ADR-009, só para a plataforma:** as rotas `GET /saas/tenants`, `PUT /saas/tenants/{tenantId}` e `POST /saas/tenants/sync` entram no contrato com a tag **Plataforma**. O `{tenantId}` do caminho nunca é confiado sozinho:
     - `GET` e `POST sync` são exclusivas do `SUPER_USER`;
     - no `PUT`, o `ADMIN` só é aceito quando o `tenantId` do caminho é igual ao do token. Fora isso a resposta é `403`;

@@ -79,7 +79,7 @@ O Alçadas adota o **Plano Custo Zero**. Para o nosso projeto só a base comum �
 | # | Exceção ao Caderno | O que o Alçadas usa | Como o risco é coberto | Resposta |
 | :-: | :--- | :--- | :--- | :-: |
 | 1 | API no Cloud Run | Web service gratuito do **Render**, a partir do Dockerfile de produção (usuário não-root) | Health check do Render em `/api/healthz`; deploy só do que está na `main` | ⏳ |
-| 2 | Rewrite `/api/**` de mesma origem | Chamada direta para a URL do Render | **CORS só para `https://alcadas-app.web.app` e os canais de preview do site**; nenhuma outra origem em produção | ⏳ |
+| 2 | Rewrite `/api/**` de mesma origem | Chamada direta para a URL do Render | **CORS só para `https://alcadas-producao-f40ec.web.app` e os canais de preview do site**; nenhuma outra origem em produção | ⏳ |
 | 3 | Workload Identity Federation | **Chave da conta de serviço** do Firebase Admin | Papel mínimo, chave só nos secrets do GitHub e nas variáveis do Render, `gitleaks` no CI, troca imediata em caso de suspeita | ⏳ |
 | 4 | Cloud Monitoring (uptime) | **UptimeRobot** em `/api/readyz`, checagem a cada 5 min e alerta por e-mail | `/readyz` responde `503` quando o Firestore está fora ou a credencial é inválida | ⏳ |
 | 5 | Alertas de `5xx` e de latência p95 > 1,5 s | Sem alerta automático gratuito equivalente | Ver a proposta abaixo | ⏳ |

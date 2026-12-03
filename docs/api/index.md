@@ -1,11 +1,11 @@
-# Especificação OpenAPI v0.3.0
+# Especificação OpenAPI v0.4.1
 
-Contrato da API REST do **Alçadas** no **Checkpoint 3** (nuvem e integração). O arquivo fonte, validado contra o schema oficial do OpenAPI 3.0, está em [`docs/api/openapi.yaml`](openapi.yaml). As convenções estão no [ADR-009](../arquitetura/adrs/ADR-009-contrato-api-v0-2.md).
+Contrato da API REST do **Alçadas** no **Checkpoint 4** (qualidade e estabilização). O arquivo fonte, validado contra o schema oficial do OpenAPI 3.0, está em [`docs/api/openapi.yaml`](openapi.yaml). As convenções estão no [ADR-009](../arquitetura/adrs/ADR-009-contrato-api-v0-2.md).
 
-- **Produção:** `https://alcadas-api.onrender.com/api` (web service gratuito do Render, [ADR-011](../arquitetura/adrs/ADR-011-hospedagem-render-firebase-spark.md)). A API dorme após 15 min sem tráfego, então a primeira chamada pode levar cerca de 1 minuto.
+- **Produção:** `https://alcadas-core.onrender.com/api` (web service gratuito do Render, [ADR-011](../arquitetura/adrs/ADR-011-hospedagem-render-firebase-spark.md)). A API dorme após 15 min sem tráfego, então a primeira chamada pode levar cerca de 1 minuto.
 - **Local:** `http://localhost:3000/api` (docker compose + emuladores).
 - Todas as rotas usam o prefixo **`/api`**. Toda resposta traz o cabeçalho `X-Request-Id`, o mesmo da linha de log JSON da requisição.
-- **CORS:** em produção só `https://alcadas-app.web.app` e os canais de preview `https://alcadas-app--<canal>.web.app` são aceitos.
+- **CORS:** em produção só `https://alcadas-producao-f40ec.web.app` (o frontend publicado) e os canais de preview `https://alcadas-producao-f40ec--<canal>.web.app` são aceitos.
 - Todas exigem `Authorization: Bearer <token do Firebase Auth>`, **exceto** `/healthz` e `/readyz`.
 - O tenant e o papel vêm sempre do token. A única rota com `tenantId` na URL é `PUT /saas/tenants/{tenantId}`, e ele é conferido contra o token.
 - A coluna **Situação** mostra o que já está no código: ✅ no `develop` · 🔍 em PR aberto · ⏳ previsto.
@@ -16,7 +16,9 @@ Contrato da API REST do **Alçadas** no **Checkpoint 3** (nuvem e integração).
 
 | Versão | Data | Mudanças |
 | :--- | :--- | :--- |
-| **0.3.0** | 22/11/2026 | Servidor de produção no Render; rotas `GET /saas/tenants`, `PUT /saas/tenants/{tenantId}` e `POST /saas/tenants/sync` com RBAC (`alcadas-core#28`); `/healthz` devolve o SHA do commit publicado e `/readyz` documenta o `503 NAO_PRONTO` e o cache de 60 s (`alcadas-core#29`); `GET /solicitacoes/{id}` implementada (BUG-002, `alcadas-core#92`); cabeçalho `X-Request-Id` (`alcadas-core#35`); `x-implementado` atualizado para o que já está na `develop`; tetos N1/N2/N3 com `minimum: 0.01` no lugar de `exclusiveMinimum: true`, que o validador do teste de contrato (`jest-openapi`) recusava. |
+| **0.4.1** | 02/12/2026 | `centroCustoId` precisa ser um centro cadastrado e ativo no tenant em `POST /solicitacoes` e na troca de centro do `PUT /solicitacoes/{id}`; senão `400` (CA-02.1, `alcadas-core#169`, PR `#172`). `versao` obrigatória em `POST /solicitacoes/{id}/cancelar`, como a API já exigia (a v0.4.0 a marcava como opcional). |
+| 0.4.0 | 02/12/2026 | Domínios reais de produção (`alcadas-core.onrender.com` e `alcadas-producao-f40ec.web.app`, `alcadas-core#153`); `GET /solicitacoes/{id}/trilha/exportar` implementada (`alcadas-core#138`) com `400` para formato inválido; novas rotas `PUT /solicitacoes/{id}` (T05, só o autor depois do `alcadas-core#154`), `POST /solicitacoes/{id}/cancelar` (T06, `alcadas-core#120`), `GET`/`PUT /organizacao/fluxos` e `DELETE /organizacao/fluxos/{id}` (escrita restrita a `ADMIN`, `DIRETOR_CFO` e `SUPER_USER` depois do `alcadas-core#152`) e `GET /organizacao/departamentos/{departmentId}/membros` (`alcadas-core#116`). |
+| 0.3.0 | 22/11/2026 | Servidor de produção no Render; rotas `GET /saas/tenants`, `PUT /saas/tenants/{tenantId}` e `POST /saas/tenants/sync` com RBAC (`alcadas-core#28`); `/healthz` devolve o SHA do commit publicado e `/readyz` documenta o `503 NAO_PRONTO` e o cache de 60 s (`alcadas-core#29`); `GET /solicitacoes/{id}` implementada (BUG-002, `alcadas-core#92`); cabeçalho `X-Request-Id` (`alcadas-core#35`); `x-implementado` atualizado para o que já está na `develop`; tetos N1/N2/N3 com `minimum: 0.01` no lugar de `exclusiveMinimum: true`, que o validador do teste de contrato (`jest-openapi`) recusava. |
 | 0.2.0 | 01/11/2026 | Jornada 1 (`/centros-custo`, `/alcadas/tetos`); `/healthz` e `/readyz` públicos; `versao` obrigatório nas decisões; respostas `403`/`404`/`409` detalhadas com códigos `TRANSICAO_INVALIDA` e `CONFLITO_VERSAO`; campo `motivo` na verificação da trilha; paginação limitada a 50; servidor fictício de produção removido; extensão `x-implementado`. |
 | 0.1.0 | 18/10/2026 | Contrato inicial do Checkpoint 1 (solicitações, decisão e trilha). |
 
@@ -40,16 +42,22 @@ Contrato da API REST do **Alçadas** no **Checkpoint 3** (nuvem e integração).
 | `POST` | `/solicitacoes/{id}/ajuste` | Pedir ajuste com motivo ≥ 10 (T04) | Aprovadores | `200` | `400`, `401`, `403`, `404`, `409` | ✅ |
 | `GET` | `/solicitacoes/{id}/trilha` | Elos SHA-256 da solicitação (US-07) | Aprovadores, `AUDITOR`, `ADMIN`, autor | `200` | `401`, `403`, `404` | ✅ |
 | `POST` | `/solicitacoes/{id}/trilha/verificar` | Recalcular a cadeia e apontar adulteração (US-08) | Aprovadores, `AUDITOR`, `ADMIN`, autor | `200` | `401`, `403`, `404` | ✅ |
-| `GET` | `/solicitacoes/{id}/trilha/exportar` | Exportar CSV/JSON (US-13) | `AUDITOR`, `ADMIN` | `200` | `401`, `403` | ⏳ CP4 |
+| `GET` | `/solicitacoes/{id}/trilha/exportar` | Exportar CSV/JSON (US-13) | `AUDITOR`, `ADMIN`, `DIRETOR_CFO`, `SUPER_USER` | `200` | `400`, `401`, `403`, `404` | ✅ |
+| `PUT` | `/solicitacoes/{id}` | Editar ou reenviar após ajuste, ou guardar rascunho (T05) | Autor | `200` | `400`, `401`, `403`, `404`, `422` | ✅ |
+| `POST` | `/solicitacoes/{id}/cancelar` | Cancelar a própria solicitação em ajuste (T06, exclusão lógica) | Autor | `200` | `401`, `403`, `404`, `409` | ✅ |
+| `GET` | `/organizacao/fluxos` | Fluxos de aprovação e catálogo de regras | Autenticado | `200` | `401` | ✅ |
+| `PUT` | `/organizacao/fluxos` | Gravar fluxos e regras (lista completa de fluxos) | `ADMIN`, `DIRETOR_CFO`, `SUPER_USER` | `200` | `400`, `401`, `403` | ✅ |
+| `DELETE` | `/organizacao/fluxos/{id}` | Excluir um fluxo | `ADMIN`, `DIRETOR_CFO`, `SUPER_USER` | `200` | `401`, `403` | ✅ |
+| `GET` | `/organizacao/departamentos/{departmentId}/membros` | Membros do departamento com busca, filtros e paginação | Autenticado do tenant | `200` | `400`, `401`, `403`, `404` | ✅ |
 | `GET` | `/saas/tenants` | Listar todas as empresas clientes | `SUPER_USER` | `200` | `401`, `403` | ✅ |
 | `PUT` | `/saas/tenants/{tenantId}` | Criar/atualizar empresa e provisionar colaboradores no Firebase Auth | `SUPER_USER`; `ADMIN` só da própria empresa | `200` | `400`, `401`, `403`, `404` | ✅ |
 | `POST` | `/saas/tenants/sync` | Gravar várias empresas de uma vez | `SUPER_USER` | `200` | `400`, `401`, `403` | ✅ |
 
 **Aprovadores** = `USER_NORMAL`, `SUPER_USER`, `APROVADOR_N1`, `APROVADOR_N2`, `DIRETOR_CFO` (ver [ADR-007](../arquitetura/adrs/ADR-007-rbac-e-sod.md)). O papel libera a rota; o teto da alçada e o SoD são conferidos em seguida, no caso de uso.
 
-**Fora do contrato v0.3 (próximas versões):** reenvio após ajuste (`T05`) e cancelamento (`T06`), delegações (`RF04`/`US-10`).
+**Fora do contrato v0.4 (próximas versões):** delegações (`RF04`/`US-10`).
 
-**Rotas que a API já expõe e ainda não estão no contrato:** `PUT /solicitacoes/{id}`, `POST /alcadas/tetos`, `POST /alcadas/validar-decisao`, `GET`/`PUT /organizacao/fluxos`, `DELETE /organizacao/fluxos/{id}` e as rotas legadas em inglês `tenants/{tenantId}/cost-centers` e `tenants/{tenantId}/tiers`. Elas usam payloads próprios do frontend e precisam ser descritas (ou removidas da API) antes da v1.0.
+**Rotas que a API já expõe e ainda não estão no contrato:** `POST /alcadas/tetos`, `POST /alcadas/validar-decisao` e as rotas legadas em inglês `tenants/{tenantId}/cost-centers` e `tenants/{tenantId}/tiers`. Elas usam payloads próprios do frontend e precisam ser descritas (ou removidas da API) antes da v1.0.
 
 ---
 
@@ -70,6 +78,7 @@ Cria uma nova solicitação no status `PENDENTE` e gera automaticamente o **Elo 
   ```
 - **Regras de Negócio e Erros:**
   - `400 Bad Request`: Se faltar qualquer campo obrigatório, se o valor for ≤ 0, ou se a justificativa tiver menos de 30 caracteres para valores acima da faixa base da categoria (`CA-02.2`).
+  - `400 Bad Request`: Se o `centroCustoId` não for um centro de custo cadastrado e ativo no tenant do token (`CA-02.1`, `alcadas-core#169`). O centro decide o fluxo e as faixas de alçada, e um ID inventado faria o pedido cair nas faixas padrão.
 
 ---
 
@@ -182,8 +191,8 @@ Grava a matriz de alçadas de um centro de custo. Teto vazio, zero ou negativo �
 `/healthz` não toca no banco e é o health check do Render; devolve o SHA do commit publicado. `/readyz` lê 1 documento do Firestore real e guarda o resultado saudável por 60 s, para gastar no máximo ~1.440 das 50 mil leituras diárias do plano Spark. É a rota monitorada pelo UptimeRobot.
 
 ```bash
-curl -i https://alcadas-api.onrender.com/api/healthz   # 200 {"status":"ok","commit":"3f7c753…"}
-curl -i https://alcadas-api.onrender.com/api/readyz    # 200 {"status":"ok","firestore":"ok"}
+curl -i https://alcadas-core.onrender.com/api/healthz   # 200 {"status":"ok","commit":"3f7c753…"}
+curl -i https://alcadas-core.onrender.com/api/readyz    # 200 {"status":"ok","firestore":"ok"}
                                                       # 503 {"statusCode":503,"error":"NAO_PRONTO",…}
 ```
 
@@ -200,6 +209,29 @@ Rotas da plataforma, com papel conferido no token verificado (o cabeçalho `x-us
 | `PUT /saas/tenants/{tenantId}` (outra empresa) | 401 | 403 | 403 | 200 |
 
 Ao salvar, cada departamento vira centro de custo, a empresa ganha as faixas N1/N2/N3 se ainda não tiver nenhuma e os colaboradores são criados no Firebase Auth com as claims `tenantId` e `role`. O `ADMIN` não altera `plan`, `status`, `maxUsers` nem `createdAt`. Em produção a conta do colaborador nasce sem senha (o Firebase envia o e-mail de definição) e nenhuma senha é gravada ou devolvida.
+
+### 2.9. Reenvio e cancelamento pelo autor (T05 e T06)
+
+| Rota | Quando | Resultado |
+| :--- | :--- | :--- |
+| `PUT /solicitacoes/{id}` | A solicitação voltou com pedido de ajuste (ou ainda está `PENDENTE`) | Com `rascunho: true` continua `EM_AJUSTE`; sem ele volta para `PENDENTE`. O limite do aprovador, o anti-fracionamento (30 dias) e a duplicidade (7 dias) são reavaliados e um bloqueio responde `422` e entra na trilha. |
+| `POST /solicitacoes/{id}/cancelar` com `{ versao, motivo? }` | O autor desiste de uma solicitação `EM_AJUSTE` | `versao` é obrigatória, como nas decisões (OCC). Exclusão lógica: status `REJEITADA` e elo `REJEICAO` com `transicao: T06` e `desistencia: true` na trilha. Fora de `EM_AJUSTE` → `409 TRANSICAO_INVALIDA`. |
+
+Nas duas rotas só o autor pode agir. Qualquer outro usuário do tenant recebe `403`, inclusive aprovadores e auditores (segregação de funções, ADR-007).
+
+### 2.10. Fluxos da organização (`/organizacao/fluxos`)
+
+O `GET` devolve `{ workflows, rulesCatalog }` e é liberado a qualquer usuário autenticado, porque as telas de solicitação e aprovação mostram o fluxo aplicado. O `PUT` grava a lista completa de fluxos: um fluxo do tenant que não vier no corpo é **excluído**. Regras com `faixas` são validadas antes de qualquer gravação (faixas contíguas, mínimo < máximo, só a última sem limite). A Galeria de Modelos de Regras (`alcadas-core#121`) usa este `PUT` para salvar a regra criada a partir de um modelo.
+
+| Chamada | `SOLICITANTE` | Aprovadores (exceto `DIRETOR_CFO`) | `ADMIN` / `DIRETOR_CFO` / `SUPER_USER` |
+| :--- | :-: | :-: | :-: |
+| `GET /organizacao/fluxos` | 200 | 200 | 200 |
+| `PUT /organizacao/fluxos` | 403 | 403 | 200 |
+| `DELETE /organizacao/fluxos/{id}` | 403 | 403 | 200 |
+
+### 2.11. Membros de um departamento
+
+`GET /organizacao/departamentos/{departmentId}/membros?search=&role=&unit=&page=1&limit=20` devolve `{ departmentId, departmentName, tenantId, items, total, page, limit, totalPages }`. A busca (`search` ou `q`) olha nome, e-mail, matrícula e cargo. O tenant vem do token. Só o `SUPER_USER` pode passar `tenantId` para consultar outra empresa; os outros papéis recebem `403`.
 
 ---
 
